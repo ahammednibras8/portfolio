@@ -288,6 +288,16 @@ Review and commit the registry diff. Share the new link after deployment so the
 built site recognizes its labels. After a real click, check **Insights → UTM**
 in Umami for the campaign and source.
 
+For the blog's article-author link, use Source `blog`, Medium `referral`,
+Campaign `blog`, and Placement `author`. The generated URL is:
+
+```text
+https://ahammednibras.com/?utm_campaign=blog&utm_content=author&utm_medium=referral&utm_source=blog
+```
+
+These labels identify the shared placement, not an individual reader or article.
+Deploy the registry change before using the link in the blog.
+
 ```sh
 go vet scripts/campaign-link.go scripts/campaign-link_test.go
 go test scripts/campaign-link.go scripts/campaign-link_test.go
