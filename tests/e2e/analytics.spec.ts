@@ -296,6 +296,18 @@ test("pageviews and successful copies keep approved campaign labels through the 
     await expect.poll(() => collected).toEqual(expectedRecords);
   }
 
+  await page.goto(
+    "https://ahammednibras.com/?utm_campaign=blog&utm_content=author&utm_medium=referral&utm_source=blog",
+  );
+  expectedRecords.push({
+    type: "event",
+    payload: {
+      ...homepagePayload,
+      url: "/?utm_source=blog&utm_medium=referral&utm_campaign=blog&utm_content=author",
+    },
+  });
+  await expect.poll(() => collected).toEqual(expectedRecords);
+
   expect(
     externalRequests.every((url) =>
       [
