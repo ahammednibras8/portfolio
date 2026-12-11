@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { pressTab } from "../helpers/keyboard";
 
-test("footer links navigate Home and Privacy in the same tab without JavaScript", async ({
+test("footer links navigate Blog, Home and Privacy in the same tab without JavaScript", async ({
   browser,
   browserName,
 }) => {
@@ -11,7 +11,13 @@ test("footer links navigate Home and Privacy in the same tab without JavaScript"
     await page.goto("/");
     const origin = new URL(page.url()).origin;
     const footer = page.getByRole("contentinfo");
-    await expect(footer.getByRole("link")).toHaveCount(1);
+    await expect(footer.getByRole("link")).toHaveCount(2);
+    const blog = footer.getByRole("link", { name: "Blog", exact: true });
+    await expect(blog).toHaveAttribute(
+      "href",
+      "https://blog.ahammednibras.com/",
+    );
+    await expect(blog).not.toHaveAttribute("target");
     const privacy = footer.getByRole("link", { name: "Privacy", exact: true });
     await expect(privacy).toHaveAttribute("href", "/privacy/");
     await expect(privacy).not.toHaveAttribute("target");
@@ -26,6 +32,7 @@ test("footer links navigate Home and Privacy in the same tab without JavaScript"
     for (const link of [
       page.getByRole("link", { name: "Umami’s privacy notice" }),
       page.getByRole("link", { name: "ahammednibras737@gmail.com" }),
+      blog,
       footer.getByRole("link", { name: "Home", exact: true }),
     ]) {
       await pressTab(page, browserName);
@@ -49,6 +56,19 @@ test("footer links navigate Home and Privacy in the same tab without JavaScript"
     await home.click();
     await expect(page).toHaveURL(`${origin}/`);
     expect(context.pages()).toHaveLength(1);
+    // Verify the real link without requesting the published blog during tests.
+    await page.route("https://blog.ahammednibras.com/**", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: "<!doctype html><html lang='en'><title>Blog destination</title><main><h1>Blog destination</h1></main></html>",
+      }),
+    );
+    await blog.click();
+    await expect(page).toHaveURL("https://blog.ahammednibras.com/");
+    expect(context.pages()).toHaveLength(1);
+    await page.goBack();
+    await expect(page).toHaveURL(`${origin}/`);
+    await expect(privacy).toBeVisible();
   } finally {
     await context.close();
   }
@@ -57,28 +77,49 @@ test("footer links navigate Home and Privacy in the same tab without JavaScript"
 async function expectUsableFooter(page: Page) {
   const footer = page.getByRole("contentinfo");
   const identity = footer.locator(".site-footer-location");
-  const link = footer.getByRole("link");
-  await expect(link).toHaveCount(1);
+  const navigation = footer.getByRole("navigation", { name: "Footer" });
+  const links = navigation.getByRole("link");
+  await expect(links).toHaveCount(2);
   await expect(identity).toHaveText(
     "Ahammed Nibras · Kozhikode, Kerala, India",
   );
   await expect(identity.locator("a")).toHaveCount(0);
-  await expect(link).toBeVisible();
+  await expect(navigation).toBeVisible();
   const [frame, name, action] = await Promise.all([
     footer.boundingBox(),
     identity.boundingBox(),
-    link.boundingBox(),
+    navigation.boundingBox(),
   ]);
   if (!frame || !name || !action) throw new Error("Footer is not rendered.");
-  expect(action.width).toBeGreaterThanOrEqual(44);
-  expect(action.height).toBeGreaterThanOrEqual(44);
-  expect(action.x).toBeGreaterThanOrEqual(frame.x + frame.width / 2);
+  // The two-link group can span the midpoint when text is enlarged.
+  expect(action.x + action.width / 2).toBeGreaterThanOrEqual(
+    frame.x + frame.width / 2,
+  );
   expect(action.x + action.width).toBeLessThanOrEqual(frame.x + frame.width);
   expect(
     name.x + name.width <= action.x ||
       action.x + action.width <= name.x ||
       name.y + name.height <= action.y ||
       action.y + action.height <= name.y,
+  ).toBe(true);
+  const bounds = [];
+  for (const link of await links.all()) {
+    await expect(link).toBeVisible();
+    const box = await link.boundingBox();
+    if (!box) throw new Error("Footer link is not rendered.");
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(action.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(action.x + action.width);
+    bounds.push(box);
+  }
+  const [first, second] = bounds;
+  if (!first || !second) throw new Error("Expected two rendered footer links.");
+  expect(
+    first.x + first.width <= second.x ||
+      second.x + second.width <= first.x ||
+      first.y + first.height <= second.y ||
+      second.y + second.height <= first.y,
   ).toBe(true);
   const overflow = await page.evaluate(
     () =>
@@ -134,6 +175,9 @@ test("the footer link keeps visible keyboard focus in forced colors", async ({
     page.getByRole("link", { name: "Umami’s privacy notice" }),
     checkbox,
     page.getByRole("link", { name: "ahammednibras737@gmail.com" }),
+    page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "Blog", exact: true }),
     home,
   ]) {
     await pressTab(page, browserName);

@@ -7,4 +7,5 @@ export const profile = {
   email: "ahammednibras737@gmail.com",
   github: "https://github.com/ahammednibras8",
   linkedin: "https://linkedin.com/in/ahammednibras8",
+  blog: "https://blog.ahammednibras.com/",
 } as const;

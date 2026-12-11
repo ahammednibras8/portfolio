@@ -336,9 +336,14 @@ const personId = new URL("#person", homepage).href;
       <p class="site-footer-location">
         {profile.name} · {profile.location}
       </p>
-      <a class="site-footer-link" href={isHomepage ? "/privacy/" : "/"}>
-        {isHomepage ? "Privacy" : "Home"}
-      </a>
+      <nav class="site-footer-links" aria-label="Footer">
+        <a class="site-footer-link" href={profile.blog}>
+          Blog
+        </a>
+        <a class="site-footer-link" href={isHomepage ? "/privacy/" : "/"}>
+          {isHomepage ? "Privacy" : "Home"}
+        </a>
+      </nav>
     </footer>
   </body>
 </html>

@@ -139,6 +139,9 @@ test("the homepage exposes a complete keyboard path", async ({
     page.getByRole("link", { name: "Open email app" }),
     page
       .getByRole("contentinfo")
+      .getByRole("link", { name: "Blog", exact: true }),
+    page
+      .getByRole("contentinfo")
       .getByRole("link", { name: "Privacy", exact: true }),
   ];
   await expect(page.locator("a, button:not([hidden])")).toHaveCount(

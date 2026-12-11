@@ -209,13 +209,20 @@ h2 + * {
   font-size: 0.875rem;
 }
 
+.site-footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-component);
+  margin-inline-start: auto;
+}
+
 .site-footer-link {
   display: inline-flex;
   min-inline-size: var(--touch-target);
   min-block-size: var(--touch-target);
   align-items: center;
   justify-content: flex-end;
-  margin-inline-start: auto;
   font-size: 0.875rem;
 }
 
@@ -442,7 +449,7 @@ h2 + * {
     grid-column: 2 / span 5;
   }
 
-  .site-footer-link {
+  .site-footer-links {
     grid-column: 7 / span 5;
     justify-self: end;
   }

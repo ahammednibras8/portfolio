@@ -66,7 +66,7 @@ and generate links for profiles, events, and applications.
 
 ## Finding the work
 
-- The [homepage](https://ahammednibras.com/) introduces Nibras with public profiles, experience, and contact options. The footer keeps plain identity text and a Privacy link. The `/privacy/` page explains analytics and provides a browser-specific exclusion control, with Home in its footer.
+- The [homepage](https://ahammednibras.com/) introduces Nibras with public profiles, experience, and contact options. The footer keeps plain identity text, a Blog link to [blog.ahammednibras.com](https://blog.ahammednibras.com/), and a Privacy link. The `/privacy/` page explains analytics and provides a browser-specific exclusion control, with Blog and Home in its footer.
 - The former About route is removed and returns the authored 404 page with Home and contact recovery links.
 - Follow the [search discovery runbook](docs/search-discovery.md) for profile links, Search Console, crawler access, and spelling-aware measurement after deployment.
 
