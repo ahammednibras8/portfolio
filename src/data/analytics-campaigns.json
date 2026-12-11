@@ -1,5 +1,6 @@
 {
   "utm_source": [
+    "blog",
     "devto",
     "discord",
     "github",
@@ -15,10 +16,12 @@
     "social"
   ],
   "utm_campaign": [
+    "blog",
     "job",
     "portfolio_launch"
   ],
   "utm_content": [
+    "author",
     "profile",
     "readme"
   ]
