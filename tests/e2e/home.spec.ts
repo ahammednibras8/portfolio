@@ -114,6 +114,9 @@ test("the 320px layout keeps profile and contact paths usable", async ({
   await expect(
     page.getByRole("link", { name: "LinkedIn", exact: true }),
   ).toBeInViewport();
+  await expect(
+    page.getByRole("link", { name: "Download CV (PDF)", exact: true }),
+  ).toBeInViewport();
   await expect(page.locator("[itemprop='email']")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Copy email address" }),
@@ -132,6 +135,7 @@ test("the homepage exposes a complete keyboard path", async ({
   const focusOrder = [
     page.getByRole("link", { name: "GitHub", exact: true }),
     page.getByRole("link", { name: "LinkedIn", exact: true }),
+    page.getByRole("link", { name: "Download CV (PDF)", exact: true }),
     page.getByRole("link", { name: "Insource Data", exact: true }),
     page.getByRole("link", { name: "NysaClan", exact: true }),
     page.getByRole("button", { name: "Copy email address" }),

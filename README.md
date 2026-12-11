@@ -13,7 +13,7 @@ Production: [ahammednibras.com](https://ahammednibras.com/)
 - Shared profile and experience data keep the published name, role, location, and public links consistent.
 - The homepage includes Person and WebSite microdata in static HTML.
 - Important content and navigation work without JavaScript. A small same-origin script adds a copy icon beside the selectable email address where supported. Write in Gmail and Open email app remain ordinary links without JavaScript.
-- Main-content links request a new tab with `noopener noreferrer` and advance hints. Footer navigation opens in the current tab. Native email handling remains browser-dependent.
+- Main-content destination links request a new tab with `noopener noreferrer` and advance hints. The CV uses a native same-origin download link; footer navigation opens in the current tab. Native email handling remains browser-dependent.
 - Copy success uses a brief tooltip and icon-only color flash on a transparent background, with a polite live announcement; failure keeps visible manual-copy guidance. A single optional touch vibration is requested on supporting browsers, never relied on for feedback.
 - There is no application server, database, or client framework.
 - GitHub/LinkedIn marks and the regular copy icon use [Font Awesome Free 7.3.1](https://github.com/FortAwesome/Font-Awesome/tree/7.3.1/svgs) by Fonticons, Inc., under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source SVGs retain their attribution; the site sizes and colors them with CSS.
@@ -65,6 +65,13 @@ Use the [campaign link CLI](CONTRIBUTING.md#create-campaign-links) to register
 and generate links for profiles, events, and applications.
 
 ## Finding the work
+
+The homepage offers a one-page public CV at `/ahammed-nibras-cv.pdf` for
+software developer roles and contract work. Its editable source, export command,
+and disclosure review are described in the [CV guide](docs/content/cv.md).
+The `cv_download_clicked` signal counts intent without custom event properties.
+Owner approval is recorded in the guide; deployment and provider receipt
+must be verified separately.
 
 - The [homepage](https://ahammednibras.com/) introduces Nibras with public profiles, experience, and contact options. The footer keeps plain identity text and a Privacy link. The `/privacy/` page explains analytics and provides a browser-specific exclusion control, with Home in its footer.
 - The former About route is removed and returns the authored 404 page with Home and contact recovery links.
