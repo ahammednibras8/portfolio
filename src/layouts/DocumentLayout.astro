@@ -84,7 +84,7 @@ const personId = new URL("#person", homepage).href;
 
       if (shouldLoadAnalytics()) {
         const analyticsWebsiteId = "994f1189-2ae4-48b0-9b15-6b8c6f5c785f";
-        const allowedEvents = new Set([
+        const contactEvents = new Set([
           "contact_gmail_clicked",
           "contact_email_app_clicked",
           "contact_email_copied",
@@ -107,6 +107,13 @@ const personId = new URL("#person", homepage).href;
 
             const name = payload.name;
             let eventData: Record<string, string> | null = null;
+
+            if (
+              name === "cv_download_clicked" &&
+              window.location.pathname !== "/"
+            ) {
+              return false;
+            }
 
             if (name === "outbound_clicked") {
               const data = payload.data;
@@ -148,7 +155,8 @@ const personId = new URL("#person", homepage).href;
               eventData = { section };
             } else if (
               typeof name !== "undefined" &&
-              (typeof name !== "string" || !allowedEvents.has(name))
+              (typeof name !== "string" ||
+                (!contactEvents.has(name) && name !== "cv_download_clicked"))
             ) {
               return false;
             }
@@ -293,7 +301,7 @@ const personId = new URL("#person", homepage).href;
           if (
             event instanceof CustomEvent &&
             typeof event.detail === "string" &&
-            allowedEvents.has(event.detail)
+            contactEvents.has(event.detail)
           ) {
             sendAnalytics(event.detail);
           }
@@ -301,6 +309,18 @@ const personId = new URL("#person", homepage).href;
 
         document.addEventListener("click", (event) => {
           if (!(event.target instanceof Element)) return;
+
+          const cvLink = event.target.closest<HTMLAnchorElement>(
+            "a[data-analytics-cv]",
+          );
+          if (
+            window.location.pathname === "/" &&
+            cvLink?.getAttribute("href") === "/ahammed-nibras-cv.pdf" &&
+            cvLink.hasAttribute("download")
+          ) {
+            sendAnalytics("cv_download_clicked");
+            return;
+          }
 
           const link = event.target.closest<HTMLAnchorElement>(
             "a[data-analytics-outbound]",

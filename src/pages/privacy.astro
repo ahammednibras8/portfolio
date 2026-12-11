@@ -35,6 +35,11 @@ const analyticsEnabled = import.meta.env.PUBLIC_ANALYTICS_ENABLED === "true";
         copies.
       </p>
       <p>
+        Umami also counts activations of Download CV (PDF) on the homepage,
+        without custom event properties. This records download intent; it does
+        not confirm that a file was saved, read, or shared.
+      </p>
+      <p>
         On the homepage, Umami counts a section view when the Experience or
         Contact heading stays fully in view for one second in a visible tab.
         Each heading counts once per page load.

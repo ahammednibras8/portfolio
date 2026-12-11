@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="author" content="Ahammed Nibras" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Ahammed Nibras — CV</title>
+    <style>
+      @font-face {
+        font-family: "IBM Plex Sans";
+        font-weight: 400;
+        src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2")
+          format("woff2");
+      }
+
+      @font-face {
+        font-family: "IBM Plex Sans";
+        font-weight: 700;
+        src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2")
+          format("woff2");
+      }
+
+      @page {
+        size: A4;
+        margin: 17mm;
+      }
+
+      html {
+        font-family: "IBM Plex Sans", sans-serif;
+        color: #17191a;
+        background: #fff;
+        font-size: 11pt;
+        line-height: 1.4;
+      }
+
+      body {
+        width: 176mm;
+        margin: 0;
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      ul {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 25pt;
+        line-height: 1.15;
+      }
+
+      h2 {
+        margin-block: 17pt 7pt;
+        border-block-end: 1px solid #51565a;
+        padding-block-end: 3pt;
+        font-size: 13pt;
+      }
+
+      h3 {
+        font-size: 11pt;
+      }
+
+      p + p,
+      ul {
+        margin-block-start: 4pt;
+      }
+
+      ul {
+        padding-inline-start: 15pt;
+      }
+
+      li + li {
+        margin-block-start: 3pt;
+      }
+
+      article + article {
+        margin-block-start: 10pt;
+      }
+
+      a {
+        color: inherit;
+        text-underline-offset: 2px;
+      }
+
+      article,
+      li,
+      h2 {
+        break-inside: avoid;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Ahammed Nibras</h1>
+      <p>Software developer · Kozhikode, Kerala, India</p>
+      <p>
+        <a href="mailto:ahammednibras737@gmail.com"
+          >ahammednibras737@gmail.com</a
+        >
+        · <a href="https://ahammednibras.com/">ahammednibras.com</a>
+      </p>
+      <p>
+        <a href="https://github.com/ahammednibras8"
+          >github.com/ahammednibras8</a
+        >
+        ·
+        <a href="https://linkedin.com/in/ahammednibras8"
+          >linkedin.com/in/ahammednibras8</a
+        >
+      </p>
+
+      <section aria-labelledby="profile-heading">
+        <h2 id="profile-heading">Profile</h2>
+        <p>
+          Software developer focused on AI product features, backend systems,
+          and production reliability. Interested in software developer roles and
+          contract work.
+        </p>
+      </section>
+
+      <section aria-labelledby="experience-heading">
+        <h2 id="experience-heading">Experience</h2>
+        <article>
+          <h3>Developer · Insource Data</h3>
+          <p>Jan 2026–Present · Contract · Remote</p>
+          <ul>
+            <li>
+              Improved input validation for AI workflows and added regression
+              tests for schema and data consistency.
+            </li>
+            <li>
+              Worked on data-source integration and citation handling for
+              AI-assisted research workflows.
+            </li>
+            <li>
+              Prepared deployment, architecture, and configuration handover
+              documentation.
+            </li>
+          </ul>
+        </article>
+        <article>
+          <h3>Intern · NysaClan</h3>
+          <p>Jun 2025–Sep 2025 · Remote</p>
+        </article>
+      </section>
+
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Selected project</h2>
+        <article>
+          <h3>
+            <a href="https://github.com/ahammednibras8/rivet">Rivet</a>
+            · Cloud development workspace
+          </h3>
+          <ul>
+            <li>
+              Built provisioning and operations tooling for a persistent
+              AI-assisted development environment on AWS Lightsail using
+              OpenTofu and Ansible.
+            </li>
+            <li>
+              Tested backup restoration into a replacement host, including
+              repository integrity and mobile reconnection.
+            </li>
+          </ul>
+        </article>
+      </section>
+
+      <section aria-labelledby="skills-heading">
+        <h2 id="skills-heading">Technical skills</h2>
+        <p><strong>Languages:</strong> TypeScript, Python, Go, SQL</p>
+        <p>
+          <strong>AI and backend:</strong> RAG, LLM APIs, MCP, PostgreSQL,
+          Redis, background workers
+        </p>
+        <p>
+          <strong>Infrastructure:</strong> Docker, AWS, OpenTofu, Ansible,
+          OpenTelemetry, Grafana
+        </p>
+        <p>
+          <strong>Validation:</strong> Vitest, Playwright, regression tests, CI
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

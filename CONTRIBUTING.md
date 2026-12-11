@@ -233,6 +233,13 @@ receipt by the provider. When checking the real SDK, preserve interception of
 all collector requests and record which SDK was inspected. Keep full
 verification and cross-browser checks for shared interaction changes.
 
+CV coverage also checks `cv_download_clicked` with no custom event properties,
+one event per activation, and usable downloads when collection is excluded,
+storage fails, or the SDK is unavailable. Run `tests/e2e/cv.spec.ts` alongside
+the analytics suite for static file, filename, keyboard, mouse, touch emulation,
+and no-JavaScript checks. Follow the [CV guide](docs/content/cv.md) to edit,
+export, and obtain approval before publishing the document and event together.
+
 Debug missing requests in this order:
 
 1. Check `location.origin` and confirm `location.pathname` matches

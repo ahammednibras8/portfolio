@@ -2,7 +2,7 @@
 
 - Status: Accepted; homepage enabled in production, pageview receipt verified
 - Date: 2026-11-21
-- Updated: 2026-11-26
+- Updated: 2026-12-11 (CV extension approved; deployment pending)
 
 ## Decision
 
@@ -15,6 +15,7 @@ The current implementation measures only the production homepage:
 - `contact_gmail_clicked`: activation of Write in Gmail.
 - `contact_email_app_clicked`: activation of Open email app.
 - `contact_email_copied`: a completed clipboard write.
+- `cv_download_clicked`: activation of the homepage CV download link.
 - `outbound_clicked`: activation of a labeled profile or employer link.
 - `section_view`: the Experience or Contact heading stays fully in view for a second.
 
@@ -117,9 +118,34 @@ in the hosted dashboard.
 
 ## Current event and payload contract
 
+### CV extension — approved, deployment pending
+
+Issue [94](https://github.com/ahammednibras8/portfolio/issues/94) requests
+`cv_download_clicked` for native homepage CV link activations. On 2026-12-11,
+Nibras approved publication by requesting the reviewed change be submitted
+and merged. This approval covers the PDF, event contract, and updated privacy
+notice. The existing production rollout above does not establish deployment
+or provider receipt of this new event.
+
+Send at most one event per native click activation, including keyboard and
+touch activation, with no custom `data` properties. Use the existing before-send
+filter and all build, exact-origin, published-route, and browser-storage gates.
+Restrict this signal to the homepage. The native same-origin `download` anchor
+must remain usable without JavaScript, SDK readiness, or successful tracking.
+Do not await collection, prevent navigation, queue missed activations, or add
+automatic SDK event attributes that could duplicate the manual listener.
+
+Interpret the event as download intent only. It cannot establish that a file
+was saved, read, forwarded, or used for an application. Future changes require
+owner review of this contract and the `/privacy/` notice. After rollout,
+verify the deployed artifact and provider receipt separately. See the
+[CV review and export guide](../content/cv.md) for document approval.
+
+### Existing signals and shared payload
+
 Keep SDK automatic tracking disabled. Send one pageview after the SDK loads,
-with no event name. The current named events are the three contact signals,
-`outbound_clicked`, and `section_view`.
+with no event name. The named events are the three contact signals,
+`outbound_clicked`, `section_view`, and `cv_download_clicked`.
 `EmailContact.astro` dispatches a document `portfolio-contact` event whose
 detail is an approved signal name; the document layout handles the provider.
 Signals that occur before the SDK is ready can be missed. Do not delay contact
@@ -149,6 +175,8 @@ The before-send filter accepts only the `event` type and creates a fresh payload
   use `introduction`. The employer destinations `Insource Data` and `NysaClan`
   use `experience`.
   For `section_view`, send only `section` with `experience` or `contact`.
+  Omit `data` entirely for contact events and `cv_download_clicked`, even if
+  the SDK supplies extra properties.
 
 The [campaign registry](../../src/data/analytics-campaigns.json) defines the
 approved values for `utm_source`, `utm_medium`, `utm_campaign`, and

@@ -209,6 +209,7 @@ test("the homepage keeps profiles, experience, and contact usable without JavaSc
   await expect(page.locator(".introduction .profile-links a")).toHaveText([
     "GitHub",
     "LinkedIn",
+    "Download CV (PDF)",
   ]);
   await expect(page.locator(".experience-list h3")).toHaveText([
     "Developer · Insource Data",

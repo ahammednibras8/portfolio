@@ -5,19 +5,21 @@ for (const path of ["/", "/privacy/", "/404.html"]) {
     page,
   }) => {
     await page.goto(path);
-    // Footer links have a separately tested same-tab navigation contract.
-    const links = await page.locator("main a").evaluateAll((anchors) =>
-      anchors.map((anchor) => ({
-        href: anchor.getAttribute("href"),
-        target: anchor.getAttribute("target"),
-        rel: (anchor.getAttribute("rel") ?? "").split(/\s+/),
-        title: anchor.getAttribute("title") ?? "",
-        description: (anchor.getAttribute("aria-describedby") ?? "")
-          .split(/\s+/)
-          .map((id) => document.getElementById(id)?.textContent ?? "")
-          .join(" "),
-      })),
-    );
+    // Footer navigation and the CV download have separate native contracts.
+    const links = await page
+      .locator("main a:not([download])")
+      .evaluateAll((anchors) =>
+        anchors.map((anchor) => ({
+          href: anchor.getAttribute("href"),
+          target: anchor.getAttribute("target"),
+          rel: (anchor.getAttribute("rel") ?? "").split(/\s+/),
+          title: anchor.getAttribute("title") ?? "",
+          description: (anchor.getAttribute("aria-describedby") ?? "")
+            .split(/\s+/)
+            .map((id) => document.getElementById(id)?.textContent ?? "")
+            .join(" "),
+        })),
+      );
     expect(links.length).toBeGreaterThan(0);
     for (const link of links) {
       expect(link.target, link.href ?? "missing href").toBe("_blank");

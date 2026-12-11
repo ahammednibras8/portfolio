@@ -67,10 +67,12 @@ async function visitBuild(
     ".woff2": "font/woff2",
     ".svg": "image/svg+xml",
     ".ico": "image/x-icon",
+    ".pdf": "application/pdf",
   };
   const documents: Record<string, string> = {
     "/": "index.html",
     "/privacy/": "privacy/index.html",
+    "/ahammed-nibras-cv.pdf": "ahammed-nibras-cv.pdf",
   };
 
   // Serve actual build files at each origin without visiting the live website.
@@ -279,6 +281,16 @@ test("pageviews and successful copies keep approved campaign labels through the 
   ];
   await expect.poll(() => collected).toEqual(expectedRecords);
 
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download CV (PDF)" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("ahammed-nibras-cv.pdf");
+  expectedRecords.push({
+    type: "event",
+    payload: { ...payload, name: "cv_download_clicked" },
+  });
+  await expect.poll(() => collected).toEqual(expectedRecords);
+
   for (const source of [
     "devto",
     "discord",
@@ -391,7 +403,7 @@ test.describe("analytics payload filter", () => {
     );
   });
 
-  test("pageviews and approved contact events contain only allowed fields", async ({
+  test("pageviews, contact events, and CV intent contain only allowed fields", async ({
     page,
   }) => {
     const results = await page.evaluate(() => {
@@ -402,6 +414,7 @@ test.describe("analytics payload filter", () => {
         "contact_gmail_clicked",
         "contact_email_app_clicked",
         "contact_email_copied",
+        "cv_download_clicked",
       ].map((name) =>
         filter("event", {
           website: "994f1189-2ae4-48b0-9b15-6b8c6f5c785f",
@@ -428,6 +441,7 @@ test.describe("analytics payload filter", () => {
       { ...base, name: "contact_gmail_clicked" },
       { ...base, name: "contact_email_app_clicked" },
       { ...base, name: "contact_email_copied" },
+      { ...base, name: "cv_download_clicked" },
     ]);
   });
 
@@ -624,6 +638,10 @@ test.describe("analytics payload filter", () => {
       document.body.dataset.analyticsPath = "/writing/example/";
       document.title = "Example article";
       const article = filter("event", input);
+      const articleCV = filter("event", {
+        ...input,
+        name: "cv_download_clicked",
+      });
       window.history.replaceState({}, "", "/");
       document.body.dataset.analyticsPath = "/";
       document.title = "Ahammed Nibras — Software developer";
@@ -639,6 +657,7 @@ test.describe("analytics payload filter", () => {
         restored,
         otherRoute,
         article,
+        articleCV,
         homeAgain,
         storageBlocked: filter("event", input),
       };
@@ -649,6 +668,7 @@ test.describe("analytics payload filter", () => {
       excluded: false,
       restored: homepagePayload,
       otherRoute: false,
+      articleCV: false,
       article: {
         ...homepagePayload,
         url: "/writing/example/",
@@ -1132,4 +1152,153 @@ test("unreadable browser storage keeps analytics off without breaking contact", 
   ).toBeVisible();
   expect(pageErrors).toEqual([]);
   expect(externalRequests).toEqual([]);
+});
+
+for (const scenario of [
+  "disabled",
+  "preview",
+  "excluded",
+  "unreadable storage",
+  "excluded after load",
+  "storage fails after load",
+] as const) {
+  test(`CV download stays native without collection when ${scenario}`, async ({
+    page,
+    request,
+  }) => {
+    await page.addInitScript((scenario) => {
+      const browserWindow = window as AnalyticsWindow;
+      browserWindow.testPageviews = [];
+      browserWindow.umami = {
+        track: (payload) => browserWindow.testPageviews?.push(payload),
+      };
+      if (scenario === "excluded")
+        window.localStorage.setItem("umami.disabled", "");
+      if (scenario === "unreadable storage") {
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new DOMException("Storage blocked", "SecurityError");
+          },
+        });
+      }
+    }, scenario);
+    const response = await request.get("/");
+    const externalRequests = await visitBuild(
+      page,
+      scenario === "disabled" ? "false" : "true",
+      scenario === "preview"
+        ? "https://feedback.ahammed-nibras.pages.dev/"
+        : "https://ahammednibras.com/",
+      response.headers()["content-security-policy"] ?? "",
+    );
+    if (scenario === "excluded after load")
+      await page.evaluate(() =>
+        window.localStorage.setItem("umami.disabled", "1"),
+      );
+    if (scenario === "storage fails after load") {
+      await page.evaluate(() =>
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new DOMException("Storage blocked", "SecurityError");
+          },
+        }),
+      );
+    }
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Download CV (PDF)" }).click();
+    expect((await downloadPromise).suggestedFilename()).toBe(
+      "ahammed-nibras-cv.pdf",
+    );
+    expect(
+      await page.evaluate(() => (window as AnalyticsWindow).testPageviews),
+    ).toEqual([]);
+    expect(externalRequests).toEqual(
+      scenario.endsWith("after load")
+        ? ["https://cloud.umami.is/script.js"]
+        : [],
+    );
+  });
+}
+
+for (const sdk of ["not ready", "throws", "rejects"] as const) {
+  test(`the CV still downloads when the SDK ${sdk}`, async ({
+    page,
+    request,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript((sdk) => {
+      if (sdk === "not ready") return;
+      (window as AnalyticsWindow).umami = {
+        track: () => {
+          if (sdk === "throws") throw new Error("Tracking unavailable");
+          return Promise.reject(new Error("Tracking unavailable"));
+        },
+      };
+    }, sdk);
+    const response = await request.get("/");
+    await visitBuild(
+      page,
+      "true",
+      "https://ahammednibras.com/",
+      response.headers()["content-security-policy"] ?? "",
+    );
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Download CV (PDF)" }).click();
+    expect((await downloadPromise).suggestedFilename()).toBe(
+      "ahammed-nibras-cv.pdf",
+    );
+    expect(errors).toEqual([]);
+  });
+}
+
+test("each CV activation sends one intent and contact signals cannot impersonate it", async ({
+  page,
+  request,
+}) => {
+  await page.addInitScript(() => {
+    const browserWindow = window as AnalyticsWindow;
+    browserWindow.testPageviews = [];
+    browserWindow.umami = {
+      track: (payload) => {
+        browserWindow.testPageviews?.push(payload);
+        return new Promise(() => {});
+      },
+    };
+  });
+  const response = await request.get("/");
+  await visitBuild(
+    page,
+    "true",
+    "https://ahammednibras.com/?private=discard#contact",
+    response.headers()["content-security-policy"] ?? "",
+  );
+  await page.evaluate(() =>
+    document.dispatchEvent(
+      new CustomEvent("portfolio-contact", { detail: "cv_download_clicked" }),
+    ),
+  );
+  expect(
+    await page.evaluate(() => (window as AnalyticsWindow).testPageviews),
+  ).toEqual([]);
+  const link = page.getByRole("link", { name: "Download CV (PDF)" });
+  for (const activation of ["mouse", "keyboard"] as const) {
+    const downloadPromise = page.waitForEvent("download");
+    if (activation === "mouse") await link.click();
+    else {
+      await link.focus();
+      await page.keyboard.press("Enter");
+    }
+    expect((await downloadPromise).suggestedFilename()).toBe(
+      "ahammed-nibras-cv.pdf",
+    );
+    expect(
+      await page.evaluate(() => (window as AnalyticsWindow).testPageviews),
+    ).toEqual(
+      Array.from({ length: activation === "mouse" ? 1 : 2 }, () => ({
+        ...homepagePayload,
+        name: "cv_download_clicked",
+      })),
+    );
+  }
 });

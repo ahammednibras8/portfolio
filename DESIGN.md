@@ -173,6 +173,14 @@ The favicon is the existing uppercase N derived from IBM Plex Sans Bold on the c
 
 ### Text links
 
+The homepage CV action is an exception to new-tab destination links: one native
+same-origin anchor labeled Download CV (PDF) sits in the existing introduction
+link list. It requests `ahammed-nibras-cv.pdf` using the HTML `download`
+attribute, with the list's existing 44px target and shared link/focus styles.
+It has no new-tab hint, icon, dialog, loading state, or JavaScript dependency.
+The browser controls its save interface. Owner approval and update procedures
+are recorded in [the CV guide](docs/content/cv.md).
+
 Main-content links request a new tab with explicit `target="_blank"` and `rel="noopener noreferrer"`. Title and `aria-describedby` hints announce that behavior without changing visible labels. The native email link explains that the browser may instead open an email application. No global base target or script interception is used. Footer navigation opens in the current tab and does not carry new-tab hints.
 
 Links remain visibly underlined. Their default underline thickness is `0.08em`, with an offset of `0.2em`; hover increases thickness to `0.13em` on devices that support hover. Active links use the active action role, and visited links use the visited role.
