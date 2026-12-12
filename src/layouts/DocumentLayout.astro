@@ -65,9 +65,22 @@ const personId = new URL("#person", homepage).href;
 
     <script>
       import approved from "../data/analytics-campaigns.json";
+      import {
+        allowsAnalytics,
+        migrateLegacyAnalyticsPreference,
+      } from "../lib/analytics-preference";
+
+      let preferenceReady = true;
+      try {
+        migrateLegacyAnalyticsPreference();
+      } catch {
+        // Keep collection off if the existing exclusion cannot be migrated.
+        preferenceReady = false;
+      }
 
       function shouldLoadAnalytics() {
         if (
+          !preferenceReady ||
           import.meta.env.PUBLIC_ANALYTICS_ENABLED !== "true" ||
           window.location.origin !== "https://ahammednibras.com" ||
           document.body?.dataset.analyticsPath !== window.location.pathname
@@ -75,11 +88,7 @@ const personId = new URL("#person", homepage).href;
           return false;
         }
 
-        try {
-          return window.localStorage.getItem("umami.disabled") === null;
-        } catch {
-          return false;
-        }
+        return allowsAnalytics();
       }
 
       if (shouldLoadAnalytics()) {

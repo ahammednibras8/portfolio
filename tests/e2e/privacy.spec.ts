@@ -139,7 +139,7 @@ for (const operation of ["setItem", "removeItem"] as const) {
     await checkbox.click();
     await expect(checkbox).toBeChecked({ checked: initiallyExcluded });
     await expect(page.getByRole("status")).toContainText(
-      "Couldn’t save your change.",
+      "Couldn’t finish saving your change.",
     );
     expect(
       await page.evaluate(() => window.localStorage.getItem("umami.disabled")),
@@ -150,7 +150,7 @@ for (const operation of ["setItem", "removeItem"] as const) {
     );
     await checkbox.click();
     await expect(checkbox).toBeChecked({ checked: !initiallyExcluded });
-    await expect(page.getByRole("status")).not.toContainText("Couldn’t save");
+    await expect(page.getByRole("status")).not.toContainText("Couldn’t finish");
     await page.reload();
     await expect(checkbox).toBeChecked({ checked: !initiallyExcluded });
     expect(errors).toEqual([]);
