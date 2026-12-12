@@ -51,12 +51,20 @@ External HTTPS referrers are reduced to their origin. Contact controls remain
 usable when analytics is unavailable.
 
 Visit `/privacy/` and check **Exclude this browser from analytics** to save
-an exclusion for that browser profile and origin. Uncheck it to remove the
-exclusion. Open privacy tabs synchronize the preference automatically.
+an exclusion shared by this portfolio and `blog.ahammednibras.com` in the same
+browser profile. Uncheck it to allow analytics again. The preference cookie
+lasts up to 180 days. Open privacy tabs refresh the displayed choice when you
+return to them. Reload open content pages after re-enabling analytics.
 
-Clearing site data resets the preference. It does not delete events already
+Cookie expiry or clearing site data resets the shared preference. It does not delete events already
 sent. Analytics stays off when browser storage cannot be read, and does not
 run without JavaScript.
+
+An older portfolio-only exclusion is migrated on the next visit to the updated
+portfolio. A saved shared choice takes precedence. The old value is removed
+only after a shared value is available, so a rejected write preserves the old
+exclusion. Development and preview controls retain their origin-only local
+preference and never write the production-domain cookie.
 
 See [analytics verification](CONTRIBUTING.md#verify-analytics) for contributor
 testing, debugging, and rollout instructions.

@@ -2,7 +2,7 @@
 
 - Status: Accepted; homepage enabled in production, pageview receipt verified
 - Date: 2026-11-21
-- Updated: 2026-12-11 (CV extension approved; deployment pending)
+- Updated: 2026-12-12 (shared browser preference approved, deployment pending)
 
 ## Decision
 
@@ -36,6 +36,34 @@ link on the right side of the shared footer. Show Privacy on the homepage
 and Home on other pages. Footer links open in the current tab.
 
 ## Accepted expansion
+
+### Shared browser preference
+
+On 2026-12-12, Nibras approved sharing the analytics choice between the portfolio
+and the separate blog application. Use `analytics_preference=enabled|disabled`
+with Domain `ahammednibras.com`, Path `/`, Secure, SameSite=Lax and a 180-day
+maximum age. It stores the visitor's choice without a visitor identifier.
+The shared value takes precedence over the legacy origin-only exclusion.
+
+When a visitor returns to the production portfolio with an existing
+`umami.disabled` entry and no shared choice, save `disabled` in the shared
+cookie and verify it before removing the old entry. Never replace a saved
+shared choice during migration. An invalid shared value keeps collection off
+and preserves the legacy entry. Migration failures prevent loading the tracker.
+Unreadable storage continues to keep collection off.
+
+Both the loader and before-send filter read the current preference. An exclusion
+applies to subsequent sends in an already-open page. Re-enabling takes effect on
+the next eligible page load. The privacy control refreshes on focus and history
+restoration. Local and preview controls keep their existing local-storage
+behavior so UI checks remain usable without writing a production cookie.
+
+Deploying the matching blog control and testing both real interfaces are part
+of the coordinated rollout. Existing exclusions cannot reach the blog until
+the visitor returns to the updated portfolio. Provider receipt remains separate
+from intercepted browser verification.
+
+### Visitor and interaction measurement
 
 On 2026-11-22, Nibras approved broader visitor and interest analysis after
 reviewing Umami's capabilities. Keep the implementation small, retain Hobby,
@@ -212,9 +240,9 @@ An enabled build loads the tracker only at the production origin when the
 requested path matches the page's static `data-analytics-path` declaration.
 Pages declare eligibility with the shared layout's `trackPage` prop. The
 homepage is currently the only opted-in page. Development, feedback previews,
-Privacy, and 404 remain excluded. Any existing `umami.disabled` storage key
-excludes that browser, including an empty value. Storage read failures also
-prevent collection.
+Privacy, and 404 remain excluded. Without an explicit shared choice, any
+existing `umami.disabled` storage key excludes that browser, including an empty
+value. Invalid shared values and storage read failures also prevent collection.
 
 Follow [the verification guide](../../CONTRIBUTING.md#verify-analytics) for
 automated checks, debugging, and live rollout. Intercepted tests verify browser
@@ -228,8 +256,10 @@ The integration uses `src/layouts/DocumentLayout.astro`,
 The notice and browser preference control live in `src/pages/privacy.astro`,
 with presentation in `src/styles/global.css`.
 
-The preference uses the `umami.disabled` local-storage key. Open privacy tabs
-synchronize changes. Storage read failures prevent analytics collection.
+The preference reader, writer and migration live in
+`src/lib/analytics-preference.ts`. The production cookie is shared with the
+blog. The `umami.disabled` local-storage key remains the migration source and
+the development/preview preference.
 
 README, SECURITY, and ADR 0001 document the integration and its restrictions.
 

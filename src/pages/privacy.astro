@@ -81,8 +81,11 @@ const analyticsEnabled = import.meta.env.PUBLIC_ANALYTICS_ENABLED === "true";
     <h2 id="analytics-choice-heading">Your choice</h2>
     <div>
       <p>
-        This browser preference is saved for future visits. Clearing this site’s
-        browser data resets it. It does not delete events already sent.
+        This browser choice applies to this portfolio and
+        blog.ahammednibras.com. A cookie remembers it for up to 180 days.
+        Clearing browser data or cookie expiry resets it. Changing the choice
+        does not delete events already sent. Reload open pages after re-enabling
+        analytics.
       </p>
 
       <div data-analytics-preference hidden>
@@ -117,6 +120,11 @@ const analyticsEnabled = import.meta.env.PUBLIC_ANALYTICS_ENABLED === "true";
     </p>
   </section>
   <script>
+    import {
+      getAnalyticsPreference,
+      setAnalyticsPreference,
+    } from "../lib/analytics-preference";
+
     const controls = document.querySelector<HTMLElement>(
       "[data-analytics-preference]",
     );
@@ -132,7 +140,7 @@ const analyticsEnabled = import.meta.env.PUBLIC_ANALYTICS_ENABLED === "true";
 
       const syncPreference = () => {
         try {
-          checkbox.checked = window.localStorage.getItem(storageKey) !== null;
+          checkbox.checked = getAnalyticsPreference() === "disabled";
           controls.hidden = false;
           preferenceStatus.textContent = checkbox.checked
             ? "This browser is excluded from analytics."
@@ -148,15 +156,11 @@ const analyticsEnabled = import.meta.env.PUBLIC_ANALYTICS_ENABLED === "true";
 
       checkbox.addEventListener("change", () => {
         try {
-          if (checkbox.checked) {
-            window.localStorage.setItem(storageKey, "1");
-          } else {
-            window.localStorage.removeItem(storageKey);
-          }
+          setAnalyticsPreference(checkbox.checked ? "disabled" : "enabled");
         } catch {
           if (syncPreference()) {
             preferenceStatus.textContent =
-              "Couldn’t save your change. The saved preference is shown.";
+              "Couldn’t finish saving your change. The current preference is shown.";
           }
           return;
         }
@@ -169,6 +173,8 @@ const analyticsEnabled = import.meta.env.PUBLIC_ANALYTICS_ENABLED === "true";
           syncPreference();
         }
       });
+      window.addEventListener("focus", syncPreference);
+      window.addEventListener("pageshow", syncPreference);
 
       syncPreference();
     }

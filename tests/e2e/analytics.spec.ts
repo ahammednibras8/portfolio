@@ -1077,6 +1077,7 @@ test("contact links still emit signals when the Clipboard API is unavailable", a
 test("the privacy control excludes production visits across reload and removing it restores tracker loading", async ({
   page,
   request,
+  context,
 }) => {
   const response = await request.get("/");
   const externalRequests = await visitBuild(
@@ -1105,7 +1106,20 @@ test("the privacy control excludes production visits across reload and removing 
   await expect(tracker).toHaveCount(0);
   expect(
     await page.evaluate(() => window.localStorage.getItem("umami.disabled")),
-  ).toBe("1");
+  ).toBeNull();
+  const shared = (
+    await context.cookies("https://blog.ahammednibras.com/")
+  ).find((cookie) => cookie.name === "analytics_preference");
+  expect(shared).toMatchObject({
+    value: "disabled",
+    domain: ".ahammednibras.com",
+    path: "/",
+    secure: true,
+    sameSite: "Lax",
+  });
+  if (!shared) throw new Error("The shared preference cookie is missing.");
+  expect(shared.expires - Date.now() / 1000).toBeGreaterThan(15_552_000 - 60);
+  expect(shared.expires - Date.now() / 1000).toBeLessThanOrEqual(15_552_000);
   expect(externalRequests).toEqual(["https://cloud.umami.is/script.js"]);
 
   await footer.getByRole("link", { name: "Privacy", exact: true }).click();
@@ -1117,6 +1131,156 @@ test("the privacy control excludes production visits across reload and removing 
     "https://cloud.umami.is/script.js",
     "https://cloud.umami.is/script.js",
   ]);
+});
+
+for (const [legacy, shared, expected, loads] of [
+  ["1", undefined, "disabled", false],
+  ["", undefined, "disabled", false],
+  ["1", "enabled", "enabled", true],
+  ["1", "disabled", "disabled", false],
+  ["1", "invalid", "invalid", false],
+] as const) {
+  test(`legacy exclusion ${JSON.stringify(legacy)} respects shared preference ${shared ?? "absent"}`, async ({
+    page,
+    request,
+    context,
+  }) => {
+    await page.addInitScript(
+      (value) => localStorage.setItem("umami.disabled", value),
+      legacy,
+    );
+    if (shared !== undefined) {
+      await context.addCookies([
+        {
+          name: "analytics_preference",
+          value: shared,
+          domain: ".ahammednibras.com",
+          path: "/",
+          secure: true,
+          sameSite: "Lax",
+        },
+      ]);
+    }
+    const response = await request.get("/");
+    const external = await visitBuild(
+      page,
+      "true",
+      "https://ahammednibras.com/",
+      response.headers()["content-security-policy"] ?? "",
+    );
+    const cookies = await context.cookies("https://blog.ahammednibras.com/");
+    expect(
+      cookies.find((cookie) => cookie.name === "analytics_preference")?.value,
+    ).toBe(expected);
+    expect(
+      await page.evaluate(() => localStorage.getItem("umami.disabled")),
+    ).toBe(shared === "invalid" ? legacy : null);
+    expect(external).toEqual(loads ? ["https://cloud.umami.is/script.js"] : []);
+  });
+}
+
+test("a rejected shared cookie preserves the legacy exclusion during migration and saving", async ({
+  page,
+  request,
+  context,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("umami.disabled", "1");
+    Object.defineProperty(document, "cookie", {
+      get() {
+        return "";
+      },
+      set() {},
+    });
+  });
+  const response = await request.get("/");
+  const external = await visitBuild(
+    page,
+    "true",
+    "https://ahammednibras.com/privacy/",
+    response.headers()["content-security-policy"] ?? "",
+  );
+  const checkbox = page.getByRole("checkbox", {
+    name: "Exclude this browser from analytics",
+  });
+  await expect(checkbox).toBeChecked();
+  await checkbox.click();
+  await expect(checkbox).toBeChecked();
+  await expect(page.getByRole("status")).toContainText(
+    "Couldn’t finish saving",
+  );
+  expect(
+    await page.evaluate(() => localStorage.getItem("umami.disabled")),
+  ).toBe("1");
+  expect(
+    (await context.cookies()).filter(
+      (cookie) => cookie.name === "analytics_preference",
+    ),
+  ).toEqual([]);
+  expect(external).toEqual([]);
+});
+
+test("a blog exclusion cancels sends from an already-open portfolio page", async ({
+  page,
+  request,
+  context,
+}) => {
+  const response = await request.get("/");
+  await visitBuild(
+    page,
+    "true",
+    "https://ahammednibras.com/",
+    response.headers()["content-security-policy"] ?? "",
+  );
+  const send = () =>
+    page.evaluate(() =>
+      (window as AnalyticsWindow).portfolioAnalyticsBeforeSend?.("event", {
+        website: "994f1189-2ae4-48b0-9b15-6b8c6f5c785f",
+      }),
+    );
+  expect(await send()).toEqual(homepagePayload);
+  const blog = await context.newPage();
+  await blog.route("**/*", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<!doctype html><title>Blog preference fixture</title>",
+    }),
+  );
+  await blog.goto("https://blog.ahammednibras.com/privacy/");
+  for (const choice of ["disabled", "enabled", "invalid"]) {
+    await blog.evaluate((value) => {
+      document.cookie = `analytics_preference=${value}; Domain=ahammednibras.com; Path=/; Secure; SameSite=Lax`;
+    }, choice);
+    expect(await send()).toEqual(
+      choice === "enabled" ? homepagePayload : false,
+    );
+  }
+  await blog.close();
+});
+
+test("production privacy controls refresh the shared choice on focus and history restoration", async ({
+  page,
+  request,
+  context,
+}) => {
+  const response = await request.get("/");
+  const policy = response.headers()["content-security-policy"] ?? "";
+  await visitBuild(page, "true", "https://ahammednibras.com/privacy/", policy);
+  const checkbox = page.getByRole("checkbox");
+  const other = await context.newPage();
+  await visitBuild(other, "true", "https://ahammednibras.com/privacy/", policy);
+  await other.getByRole("checkbox").check();
+  // Headless pages remain focused. Deliver the lifecycle events explicitly.
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(checkbox).toBeChecked();
+  await other.getByRole("checkbox").uncheck();
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    ),
+  );
+  await expect(checkbox).not.toBeChecked();
+  await other.close();
 });
 
 test("unreadable browser storage keeps analytics off without breaking contact", async ({

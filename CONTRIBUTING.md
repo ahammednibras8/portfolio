@@ -212,6 +212,8 @@ Read [ADR 0005](docs/decisions/0005-hosted-portfolio-analytics.md) for the provi
 approved signals, payload fields, and rollout conditions. The shared document
 layout owns provider handling; `EmailContact.astro` emits `portfolio-contact`
 signals; `src/pages/privacy.astro` owns the browser exclusion control.
+The reader, cookie writer and legacy migration are in
+`src/lib/analytics-preference.ts`.
 
 For a focused check using the real build and Cloudflare security headers:
 
@@ -269,7 +271,11 @@ the outcome by calling the tracking API directly. Keep test activity minimal
 and private reports out of Git.
 
 Then use the privacy checkbox, return Home, and reload to verify collection is
-excluded. Verify persistence and synchronization between privacy tabs. A build
+excluded. Verify persistence and refresh of the displayed choice when returning
+to a privacy tab. Test an old local exclusion with no cookie, an explicit
+shared choice with an old local exclusion, and a rejected cookie write.
+The latter must preserve the old exclusion. Check both real site controls
+with collection intercepted before the coordinated rollout. A build
 with analytics disabled and a blocked SDK must both preserve contact behavior.
 Update the ADR, README, and security notice when activation or data handling
 changes. To disable collection in the published artifact, set the Actions
