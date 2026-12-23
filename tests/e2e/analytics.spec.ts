@@ -900,7 +900,7 @@ test.describe("analytics signals", () => {
     });
 
     const github = "https://github.com/ahammednibras8";
-    const employer = "https://insourcedata.io/";
+    const employer = "https://insourcedata.ai/";
     await context.route("**/*", (route) => {
       if (![github, employer].includes(route.request().url()))
         return route.abort();

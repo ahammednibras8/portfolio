@@ -216,7 +216,7 @@ test("the homepage keeps profiles, experience, and contact usable without JavaSc
     "Intern · NysaClan",
   ]);
   for (const [name, url] of [
-    ["Insource Data", "https://insourcedata.io/"],
+    ["Insource Data", "https://insourcedata.ai/"],
     ["NysaClan", "https://nysaclan.com/"],
   ] as const) {
     const company = page.getByRole("link", { name, exact: true });

@@ -14,7 +14,7 @@ interface Experience {
 export const experience = [
   {
     organization: "Insource Data",
-    organizationUrl: "https://insourcedata.io/",
+    organizationUrl: "https://insourcedata.ai/",
     role: "Developer",
     start: "2026-01",
     startLabel: "Jan 2026",
