@@ -3,6 +3,7 @@ import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-700.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
 import "../styles/global.css";
+import { Monitor, Moon, Sun } from "@lucide/astro";
 import { profile } from "../data/profile";
 
 interface Props {
@@ -19,6 +20,11 @@ const isHomepage = Astro.url.pathname === "/";
 const homepage = new URL("/", Astro.site ?? Astro.url);
 const websiteId = new URL("#website", homepage).href;
 const personId = new URL("#person", homepage).href;
+const appearanceOptions = [
+  { value: "system", label: "System", Icon: Monitor },
+  { value: "light", label: "Light", Icon: Sun },
+  { value: "dark", label: "Dark", Icon: Moon },
+];
 ---
 
 <!doctype html>
@@ -393,14 +399,33 @@ const personId = new URL("#person", homepage).href;
         </a>
       </nav>
 
-      <label class="theme-picker" data-theme-picker hidden>
-        <span>Theme</span>
-        <select class="select select-sm" data-theme-control>
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-      </label>
+      <fieldset
+        class="theme-picker flex rounded-xl border border-base-content/15 bg-base-content/5 p-1"
+        data-theme-picker
+      >
+        <legend class="sr-only">Appearance</legend>
+        {appearanceOptions.map(({ value, label, Icon }) => (
+          <span class="tooltip tooltip-bottom" data-tip={label}>
+            <label
+              class:list={[
+                "btn btn-ghost btn-square size-[44px] rounded-lg text-(--portfolio-muted)",
+                "has-checked:border-transparent has-checked:bg-primary/15 has-checked:text-primary",
+                "has-checked:shadow-sm has-checked:shadow-black/15",
+              ]}
+            >
+              <input
+                class="sr-only"
+                type="radio"
+                name="appearance"
+                value={value}
+                aria-label={label}
+                checked={value === "system"}
+              />
+              <Icon size={18} stroke-width={1.6} aria-hidden="true" />
+            </label>
+          </span>
+        ))}
+      </fieldset>
     </header>
 
     <main

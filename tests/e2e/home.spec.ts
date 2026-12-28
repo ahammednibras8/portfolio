@@ -23,7 +23,7 @@ test("the homepage introduces Nibras, experience, and contact", async ({
   await expect(
     page.getByRole("navigation", { name: "Primary" }).getByRole("link"),
   ).toHaveText(["Blog"]);
-  await expect(page.getByLabel("Theme")).toHaveValue("system");
+  await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
   await expect(
     page.getByRole("link", { name: "Ahammed Nibras Software developer" }),
   ).toHaveAttribute("href", "/");
@@ -182,7 +182,7 @@ test("the homepage exposes a complete keyboard path", async ({
     page
       .getByRole("navigation", { name: "Primary" })
       .getByRole("link", { name: "Blog" }),
-    page.getByLabel("Theme"),
+    page.getByRole("radio", { name: "System" }),
     page.getByRole("link", { name: "GitHub", exact: true }),
     page.getByRole("link", { name: "LinkedIn", exact: true }),
     page.getByRole("link", { name: "Download CV (PDF)", exact: true }),
@@ -204,7 +204,7 @@ test("the homepage exposes a complete keyboard path", async ({
       .getByRole("link", { name: "Privacy", exact: true }),
   ];
   await expect(
-    page.locator("a, button:not([hidden]), select:not([hidden])"),
+    page.locator("a, button:not([hidden]), input[type=radio]:checked"),
   ).toHaveCount(focusOrder.length);
   for (const control of focusOrder) {
     await pressTab(page, browserName);
@@ -216,12 +216,14 @@ test("reduced motion removes link and control animations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
 
-  const reducedMotion = await page.locator("a, button").evaluateAll((links) =>
-    links.map((link) => ({
-      animationName: getComputedStyle(link).animationName,
-      transitionDuration: getComputedStyle(link).transitionDuration,
-    })),
-  );
+  const reducedMotion = await page
+    .locator("a, button, .theme-picker label")
+    .evaluateAll((links) =>
+      links.map((link) => ({
+        animationName: getComputedStyle(link).animationName,
+        transitionDuration: getComputedStyle(link).transitionDuration,
+      })),
+    );
 
   expect(
     new Set(reducedMotion.map(({ animationName }) => animationName)),
@@ -267,8 +269,14 @@ test("the theme picker follows the system and persists explicit choices", async 
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  const theme = page.getByLabel("Theme");
-  await expect(theme).toHaveValue("system");
+  const picker = page.getByRole("group", { name: "Appearance" });
+  const system = picker.getByRole("radio", { name: "System" });
+  const light = picker.getByRole("radio", { name: "Light" });
+  const dark = picker.getByRole("radio", { name: "Dark" });
+  await expect(system).toBeChecked();
+  for (const icon of ["monitor", "sun", "moon"]) {
+    await expect(picker.locator(`svg.lucide-${icon}`)).toBeVisible();
+  }
   await expect(page.locator("meta[data-theme-color]")).toHaveAttribute(
     "content",
     "#19181b",
@@ -293,7 +301,8 @@ test("the theme picker follows the system and persists explicit choices", async 
     .locator("body")
     .evaluate((body) => getComputedStyle(body).backgroundColor);
 
-  await theme.selectOption("dark");
+  await picker.locator("svg.lucide-moon").click();
+  await expect(dark).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("meta[data-theme-color]")).toHaveAttribute(
     "content",
@@ -311,12 +320,15 @@ test("the theme picker follows the system and persists explicit choices", async 
   ).toBe("dark");
 
   await page.reload();
-  await expect(theme).toHaveValue("dark");
+  await expect(dark).toBeChecked();
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("body")).toHaveCSS("background-color", darkCanvas);
-  await theme.selectOption("light");
+  await dark.press("ArrowLeft");
+  await expect(light).toBeFocused();
+  await expect(light).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await theme.selectOption("system");
+  await light.press("ArrowLeft");
+  await expect(system).toBeChecked();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme");
   await expect(page.locator("meta[data-theme-color]")).toHaveAttribute(
     "content",
