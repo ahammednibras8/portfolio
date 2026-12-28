@@ -22,7 +22,7 @@ test("the homepage introduces Nibras, experience, and contact", async ({
   ]);
   await expect(
     page.getByRole("navigation", { name: "Primary" }).getByRole("link"),
-  ).toHaveText(["Home", "Experience", "Writing", "Contact", "Blog"]);
+  ).toHaveText(["Blog"]);
   await expect(page.getByLabel("Theme")).toHaveValue("system");
   await expect(
     page.getByRole("link", { name: "Ahammed Nibras Software developer" }),
@@ -67,7 +67,7 @@ test("shared navigation and page content work without JavaScript", async ({
 
     await expect(
       page.getByRole("navigation", { name: "Primary" }).getByRole("link"),
-    ).toHaveText(["Home", "Experience", "Writing", "Contact", "Blog"]);
+    ).toHaveText(["Blog"]);
     await expect(page.locator("[data-theme-picker]")).toBeHidden();
     await expect(
       page.getByRole("heading", { level: 1, name: "Hi, I’m Ahammed Nibras." }),
@@ -178,18 +178,7 @@ test("the homepage exposes a complete keyboard path", async ({
     page.getByRole("button", { name: "Copy email address" }),
   ).toBeVisible();
   const focusOrder = [
-    page.getByRole("link", { name: "Skip to content" }),
     page.getByRole("link", { name: "Ahammed Nibras Software developer" }),
-    page.getByRole("link", { name: "Home", exact: true }),
-    page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Experience" }),
-    page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Writing" }),
-    page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Contact" }),
     page
       .getByRole("navigation", { name: "Primary" })
       .getByRole("link", { name: "Blog" }),
@@ -255,7 +244,9 @@ test("forced colors preserve link and keyboard-focus visibility", async ({
   await page.goto("/");
   await page.keyboard.press("Tab");
 
-  const firstLink = page.getByRole("link", { name: "Skip to content" });
+  const firstLink = page.getByRole("link", {
+    name: "Ahammed Nibras Software developer",
+  });
   const contactLink = page.getByRole("link", { name: "Open email app" });
   await expect(firstLink).toBeFocused();
   await expect(firstLink).toHaveCSS("outline-style", "solid");

@@ -96,7 +96,7 @@ test("the browser exclusion can be changed by keyboard and survives reload", asy
   const status = page.getByRole("status");
   await expect(checkbox).not.toBeChecked();
   await expect(status).toBeEmpty();
-  for (let index = 0; index < 9; index += 1) {
+  for (let index = 0; index < 4; index += 1) {
     await pressTab(page, browserName);
   }
   await expect(

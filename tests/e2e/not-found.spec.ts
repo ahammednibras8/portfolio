@@ -43,7 +43,7 @@ test("the 320px recovery actions open separate pages without JavaScript", async 
     name: /Homepage A short introduction/,
   });
   await expect(homepageLink).toBeVisible();
-  for (let index = 0; index < 8; index += 1) {
+  for (let index = 0; index < 3; index += 1) {
     await pressTab(page, browserName);
   }
   await expect(homepageLink).toBeFocused();
@@ -61,7 +61,7 @@ test("the 320px recovery actions open separate pages without JavaScript", async 
   const contactLink = page.getByRole("link", {
     name: /Get in touch Email address/,
   });
-  for (let index = 0; index < 8; index += 1) {
+  for (let index = 0; index < 3; index += 1) {
     await pressTab(page, browserName);
   }
   await pressTab(page, browserName);

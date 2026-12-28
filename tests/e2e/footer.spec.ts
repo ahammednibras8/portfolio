@@ -23,7 +23,7 @@ test("footer links navigate Home and Privacy in the same tab without JavaScript"
     expect(context.pages()).toHaveLength(1);
 
     // Follow the full native keyboard order on the privacy page.
-    for (let index = 0; index < 7; index += 1) {
+    for (let index = 0; index < 2; index += 1) {
       await pressTab(page, browserName);
     }
     for (const link of [
@@ -133,7 +133,7 @@ test("the footer link keeps visible keyboard focus in forced colors", async ({
     name: "Exclude this browser from analytics",
   });
   await expect(checkbox).toBeVisible();
-  for (let index = 0; index < 8; index += 1) {
+  for (let index = 0; index < 3; index += 1) {
     await pressTab(page, browserName);
   }
   for (const control of [
