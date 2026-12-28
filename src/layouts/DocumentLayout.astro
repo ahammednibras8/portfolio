@@ -4,6 +4,7 @@ import "@fontsource/ibm-plex-sans/latin-700.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
 import "../styles/global.css";
 import { profile } from "../data/profile";
+import { navigation } from "../data/navigation";
 
 interface Props {
   title: string;
@@ -31,8 +32,9 @@ const personId = new URL("#person", homepage).href;
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
-    <meta name="theme-color" content="#f3f1ed" />
+    <meta name="theme-color" content="#f3f1ed" data-theme-color />
     <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="light dark" />
 
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {isHomepage && (
@@ -62,6 +64,8 @@ const personId = new URL("#person", homepage).href;
     <meta name="twitter:description" content={description} />
 
     <title>{title}</title>
+
+    <script is:inline src="/theme-init.js"></script>
 
     <script>
       import approved from "../data/analytics-campaigns.json";
@@ -371,9 +375,62 @@ const personId = new URL("#person", homepage).href;
   </head>
 
   <body data-analytics-path={trackPage ? Astro.url.pathname : undefined}>
+    <a class="skip-link btn btn-neutral" href="#main-content">
+      Skip to content
+    </a>
+
+    <header class="site-header">
+      <a class="masthead" href="/">
+        <span class="masthead-name">{profile.name}</span>
+        <span class="masthead-role">{profile.role}</span>
+      </a>
+
+      <nav class="portfolio-nav" aria-label="Primary">
+        <ul class="menu menu-horizontal">
+          <li>
+            <a
+              class="link"
+              href="/"
+              aria-current={isHomepage ? "page" : undefined}
+            >
+              Home
+            </a>
+          </li>
+          {navigation.map(({ label, href, section }) => {
+            const destination = section && !isHomepage ? `/${href}` : href;
+            return (
+              <li>
+                <a
+                  class="link"
+                  href={destination}
+                  target={section ? undefined : "_blank"}
+                  rel={section ? undefined : "noopener noreferrer"}
+                  title={section ? undefined : "Opens in a new tab"}
+                  aria-describedby={section ? undefined : "new-tab-hint"}
+                  data-analytics-blog={!section ? true : undefined}
+                >
+                  {label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <label class="theme-picker" data-theme-picker hidden>
+        <span>Theme</span>
+        <select class="select select-sm" data-theme-control>
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+    </header>
+
     <main
       id="main-content"
       class="page"
+      tabindex="-1"
       itemscope={isHomepage}
       itemtype={isHomepage ? "https://schema.org/Person" : undefined}
       itemid={isHomepage ? personId : undefined}

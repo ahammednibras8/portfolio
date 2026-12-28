@@ -1,4 +1,5 @@
 import sitemap from "@astrojs/sitemap";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { existsSync } from "node:fs";
 
@@ -40,6 +41,7 @@ export default defineConfig({
   site: siteUrl.href,
   integrations: [sitemap()],
   vite: {
+    plugins: [tailwindcss()],
     build: {
       assetsInlineLimit: 0,
     },

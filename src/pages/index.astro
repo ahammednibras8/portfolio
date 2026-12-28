@@ -19,35 +19,6 @@ const articles = await getLatestBlogArticles();
   canonical={canonical}
   trackPage
 >
-  <nav class="primary-nav" aria-label="Primary">
-    <ul>
-      <li>
-        <a href="#introduction">Home</a>
-      </li>
-      <li>
-        <a href="#experience">Experience</a>
-      </li>
-      <li>
-        <a href="#writing">Writing</a>
-      </li>
-      <li>
-        <a href="#contact">Contact</a>
-      </li>
-      <li>
-        <a
-          href="https://blog.ahammednibras.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Opens in a new tab"
-          aria-describedby="new-tab-hint"
-          data-analytics-blog
-        >
-          Blog
-        </a>
-      </li>
-    </ul>
-  </nav>
-
   <section
     id="introduction"
     class="introduction signature-band"
@@ -124,7 +95,7 @@ const articles = await getLatestBlogArticles();
   <section id="writing" aria-labelledby="writing-heading">
     <h2 id="writing-heading">Writing</h2>
 
-    <ol class="blog-list">
+    <ol class="writing-index">
       {articles.map((article) => (
         <li>
           <article>
@@ -140,7 +111,7 @@ const articles = await getLatestBlogArticles();
                 {article.title}
               </a>
             </h3>
-            <time datetime={article.pubDate}>
+            <time class="writing-date" datetime={article.pubDate}>
               {new Intl.DateTimeFormat("en", {
                 dateStyle: "medium",
                 timeZone: "UTC",
@@ -160,7 +131,7 @@ const articles = await getLatestBlogArticles();
         aria-describedby="new-tab-hint"
         data-analytics-blog
       >
-        Visit all writing on the blog
+        Read all writing
       </a>
     </p>
   </section>
