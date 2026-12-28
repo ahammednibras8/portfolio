@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-09-22
-- Updated: 2026-11-22
+- Updated: 2026-12-28
 
 ## Decision
 
@@ -28,6 +28,17 @@ analytics. The SDK and collection URLs are allowlisted by path. Inline scripts
 remain blocked. Analytics stays disabled until the documented rollout
 verification is complete.
 
+On 2026-12-28, Nibras approved showing the three newest published blog posts
+on the portfolio homepage in [issue #106](https://github.com/ahammednibras8/portfolio/issues/106).
+Fetch the blog's public RSS feed during the Astro build and render the article
+titles, dates and canonical links into static HTML. Sort by publication date,
+exclude query strings, and fail the build with a clear error if the feed cannot
+be read or contains invalid article entries. Do not add a runtime feed request,
+server route or duplicate article content in this repository. This keeps the
+blog as the source of publication state while the portfolio remains complete
+without JavaScript. Reconsider if the feed cannot be reliably reached during
+the portfolio build.
+
 ## Evidence or source
 
 - The current homepage and navigation work as complete HTML.
@@ -50,6 +61,7 @@ verification is complete.
 - `src/pages/` contains the route entry points.
 - `src/data/profile.ts` and `src/data/experience.ts` hold shared identity, public links, and verified role facts.
 - `src/pages/index.astro` describes the public identity with WebSite and Person microdata.
+- `src/lib/blog-feed.ts` validates the blog RSS entries used for the static Writing section.
 - CI tests the generated `dist/` output that will be deployed.
 
 ## Reconsider when

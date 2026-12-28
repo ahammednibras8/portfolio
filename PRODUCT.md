@@ -51,7 +51,7 @@ AI may review, challenge, and refine implementation. It must not invent project 
 
 ## Evidence on Hand
 
-- Nibras supplied these employment facts: Developer at Insource Data, contract and remote, January 2026 to present; Intern at NysaClan, remote, June to September 2025. The working implementation records them in [src/data/experience.ts](src/data/experience.ts).
+- Nibras supplied these employment facts: Developer at Insource Data, contract and remote, December 2025 to December 2026; Intern at NysaClan, remote, June to September 2025. The working implementation records them in [src/data/experience.ts](src/data/experience.ts).
 - [Nibras's public GitHub profile README](https://github.com/ahammednibras8/ahammednibras8) describes work involving AI features, backend services, infrastructure, observability, security, and testing. Treat it as a personal source for that general scope, not proof of individual company outcomes.
 - Shared identity and public destinations are maintained in [src/data/profile.ts](src/data/profile.ts).
 - There is no currently approved replacement project case study following the removal recorded in ADR 0002. Missing work must not be replaced with placeholder projects or invented claims.

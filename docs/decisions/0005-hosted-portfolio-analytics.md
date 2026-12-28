@@ -1,8 +1,8 @@
 # 0005: Use hosted analytics for portfolio visitors and interactions
 
-- Status: Accepted; homepage enabled in production, pageview receipt verified
+- Status: Accepted; homepage enabled in production, pageview receipt verified; blog link extension pending deployment
 - Date: 2026-11-21
-- Updated: 2026-12-12 (shared browser preference approved, deployment pending)
+- Updated: 2026-12-28 (blog link measurement approved)
 
 ## Decision
 
@@ -17,6 +17,8 @@ The current implementation measures only the production homepage:
 - `contact_email_copied`: a completed clipboard write.
 - `cv_download_clicked`: activation of the homepage CV download link.
 - `outbound_clicked`: activation of a labeled profile or employer link.
+- `blog_link_clicked`: activation of a portfolio link to the blog homepage or a
+  published article, without custom event properties.
 - `section_view`: the Experience or Contact heading stays fully in view for a second.
 
 Contact actions indicate intent. Outbound activations indicate interest in a
@@ -88,6 +90,13 @@ Use Umami's existing traffic, source, session, breakdown, goal, funnel, journey,
 and retention reports to review interest and contact intent. Use the Hobby
 dashboard and private exports for analysis; paid automation is not required.
 Add writing routes only when an article is ready to publish.
+
+On 2026-12-28, Nibras approved the portfolio blog integration in
+[issue #106](https://github.com/ahammednibras8/portfolio/issues/106). Keep the
+blog's existing pageviews on its homepage and published article routes. On the
+portfolio homepage, count activations of links to the blog homepage and
+published article URLs as `blog_link_clicked`, with no custom event properties.
+This records a link activation, not a completed page load or article read.
 
 Performance and error collection can follow when a concrete reliability question
 justifies them. Session replay, heatmaps, persistent custom identities, and
@@ -173,15 +182,21 @@ verify the deployed artifact and provider receipt separately. See the
 
 Keep SDK automatic tracking disabled. Send one pageview after the SDK loads,
 with no event name. The named events are the three contact signals,
-`outbound_clicked`, `section_view`, and `cv_download_clicked`.
-`EmailContact.astro` dispatches a document `portfolio-contact` event whose
-detail is an approved signal name; the document layout handles the provider.
+`outbound_clicked`, `section_view`, `cv_download_clicked`, and
+`blog_link_clicked`. `EmailContact.astro` dispatches a document
+`portfolio-contact` event whose detail is an approved signal name; the document
+layout handles the provider.
 Signals that occur before the SDK is ready can be missed. Do not delay contact
 navigation or promise complete delivery.
 
 The layout listens for native click events on anchors labeled
 `data-analytics-outbound`. It sends a bounded destination and derives placement
 without waiting for tracking before navigation.
+
+The layout also listens for native activations of anchors labeled
+`data-analytics-blog` whose destination is the blog homepage or a published
+article URL. Send `blog_link_clicked` with no custom data and do not wait for
+tracking before opening the link.
 
 On the homepage, observe the Experience and Contact headings after SDK load.
 Send one `section_view` per heading per page load when it stays fully in view
@@ -203,8 +218,8 @@ The before-send filter accepts only the `event` type and creates a fresh payload
   use `introduction`. The employer destinations `Insource Data` and `NysaClan`
   use `experience`.
   For `section_view`, send only `section` with `experience` or `contact`.
-  Omit `data` entirely for contact events and `cv_download_clicked`, even if
-  the SDK supplies extra properties.
+  Omit `data` entirely for contact events, `cv_download_clicked`, and
+  `blog_link_clicked`, even if the SDK supplies extra properties.
 
 The [campaign registry](../../src/data/analytics-campaigns.json) defines the
 approved values for `utm_source`, `utm_medium`, `utm_campaign`, and

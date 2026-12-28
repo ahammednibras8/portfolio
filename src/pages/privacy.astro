@@ -31,8 +31,9 @@ const analyticsEnabled = import.meta.env.PUBLIC_ANALYTICS_ENABLED === "true";
         When enabled, Umami Cloud counts homepage visits and activations of
         profile and employer links. For those links, it records a destination
         label and where the link appears on the page. It also counts activations
-        of Write in Gmail and Open email app, and successful email address
-        copies.
+        of links to the blog and its articles, Write in Gmail, and Open email
+        app, plus successful email address copies. Blog link activations are
+        counted in aggregate without recording which article was selected.
       </p>
       <p>
         Umami also counts activations of Download CV (PDF) on the homepage,

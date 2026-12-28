@@ -205,9 +205,9 @@ The existing white band between strong dark red rules marks identity and the hom
 
 The experience markup in the [homepage](src/pages/index.astro) is a semantic ordered list with list markers visually removed. Role and organization share a title line. Each organization name links to its company website in a new tab using the existing underlined text-link states. Dates use semantic time elements; dates and employment context use secondary ink. Later entries have a structural divider and editorial spacing. No timeline icons, logos, badges, expansion controls, or animation are implemented.
 
-### Footer identity and route access
+### Navigation and footer identity
 
-The footer retains Nibras's name and location as plain text, with one contextual link aligned to the right. It shows Privacy on the homepage and Home on other routes. The link has a 44px minimum target and uses the shared link and focus states. There is no navbar or skip control. The former About route returns the authored 404 page, whose recovery actions retain Home and contact destinations.
+The homepage has a compact inline primary navigation before the introduction. It links to Home, Experience, Writing, and Contact in the current document, then opens the separate blog in a new tab. Keep the visible text, 44px targets, shared link and focus states, and natural wrapping; do not make it fixed or sticky. The footer retains Nibras's name and location as plain text, with one contextual link aligned to the right. It shows Privacy on the homepage and Home on other routes. The former About route returns the authored 404 page, whose recovery actions retain Home and contact destinations.
 
 ### Recovery links
 

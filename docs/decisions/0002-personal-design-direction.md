@@ -111,6 +111,14 @@ Nibras also requested that every authored link on Home, About, and 404 open in a
 
 The homepage renders the two reviewed roles as an ordered list. Each entry requires a company, its public website URL, role, start month, end month or Present, and employment context. Nibras supplied the company URLs on 2026-11-18 and updated the [Insource Data](https://insourcedata.ai/) link on 2026-12-23. The [NysaClan](https://nysaclan.com/) link is unchanged. Link only the organization name using ordinary underlined text links, preserving native keyboard and new-tab navigation without JavaScript. Entries remain in document order and wrap within the existing section grid at all widths. No animation or client script is needed. The former shared experience component is removed with About; keep the markup in the homepage until reuse or distinct behavior creates a new component boundary.
 
+On 2026-12-28, Nibras requested navigation to the homepage sections and his
+separate blog in [issue #106](https://github.com/ahammednibras8/portfolio/issues/106).
+Use a compact inline primary navigation with visible text links, the existing
+touch target and focus treatment, and no fixed positioning. Section links stay
+in the current page; blog links open the existing separate blog in a new tab.
+The three latest published articles use a simple ruled list, not generic cards,
+so titles and publication dates stay readable in the existing section grid.
+
 On 2026-11-22, Nibras approved a privacy notice and browser-specific analytics
 exclusion under [ADR 0005](0005-hosted-portfolio-analytics.md). Keep the footer
 identity as plain text and place one contextual link on the right: Privacy on

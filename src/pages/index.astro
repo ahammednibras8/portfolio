@@ -5,10 +5,12 @@ import GitHubIcon from "../assets/github.svg";
 import LinkedInIcon from "../assets/linkedin-in.svg";
 import { profile } from "../data/profile";
 import { experience } from "../data/experience";
+import { getLatestBlogArticles } from "../lib/blog-feed";
 
 const title = `${profile.name} — ${profile.role}`;
 const description = profile.description;
 const canonical = new URL("/", Astro.site ?? Astro.url);
+const articles = await getLatestBlogArticles();
 ---
 
 <DocumentLayout
@@ -17,7 +19,37 @@ const canonical = new URL("/", Astro.site ?? Astro.url);
   canonical={canonical}
   trackPage
 >
+  <nav class="primary-nav" aria-label="Primary">
+    <ul>
+      <li>
+        <a href="#introduction">Home</a>
+      </li>
+      <li>
+        <a href="#experience">Experience</a>
+      </li>
+      <li>
+        <a href="#writing">Writing</a>
+      </li>
+      <li>
+        <a href="#contact">Contact</a>
+      </li>
+      <li>
+        <a
+          href="https://blog.ahammednibras.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Opens in a new tab"
+          aria-describedby="new-tab-hint"
+          data-analytics-blog
+        >
+          Blog
+        </a>
+      </li>
+    </ul>
+  </nav>
+
   <section
+    id="introduction"
     class="introduction signature-band"
     aria-labelledby="introduction-heading"
   >
@@ -87,6 +119,50 @@ const canonical = new URL("/", Astro.site ?? Astro.url);
         </a>
       </li>
     </ul>
+  </section>
+
+  <section id="writing" aria-labelledby="writing-heading">
+    <h2 id="writing-heading">Writing</h2>
+
+    <ol class="blog-list">
+      {articles.map((article) => (
+        <li>
+          <article>
+            <h3>
+              <a
+                href={article.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Opens in a new tab"
+                aria-describedby="new-tab-hint"
+                data-analytics-blog
+              >
+                {article.title}
+              </a>
+            </h3>
+            <time datetime={article.pubDate}>
+              {new Intl.DateTimeFormat("en", {
+                dateStyle: "medium",
+                timeZone: "UTC",
+              }).format(new Date(article.pubDate))}
+            </time>
+          </article>
+        </li>
+      ))}
+    </ol>
+
+    <p class="blog-all-link">
+      <a
+        href="https://blog.ahammednibras.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Opens in a new tab"
+        aria-describedby="new-tab-hint"
+        data-analytics-blog
+      >
+        Visit all writing on the blog
+      </a>
+    </p>
   </section>
 
   <section id="experience" aria-labelledby="experience-heading">
