@@ -62,8 +62,8 @@ test("copy feedback is transient, dismissible, repeatable, and does not move con
     const action = page.getByRole("link", { name: link, exact: true });
     expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   }
-  const before = await actions.boundingBox();
   await button.focus();
+  const before = await actions.boundingBox();
   await page.keyboard.press("Enter");
   await expect(tooltip).toHaveText("Copied");
   await expect(tooltip).toBeVisible();

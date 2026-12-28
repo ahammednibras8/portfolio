@@ -203,6 +203,7 @@ test("the homepage keeps profiles, experience, and contact usable without JavaSc
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.locator("main > section > h2")).toHaveText([
+    "Writing",
     "Experience",
     "Contact",
   ]);

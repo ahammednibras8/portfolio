@@ -98,6 +98,7 @@ const personId = new URL("#person", homepage).href;
           "contact_email_app_clicked",
           "contact_email_copied",
         ]);
+        const blogEvents = new Set(["blog_link_clicked"]);
 
         const analytics = Object.assign(window, {
           portfolioAnalyticsBeforeSend(type: string, input: unknown) {
@@ -165,7 +166,9 @@ const personId = new URL("#person", homepage).href;
             } else if (
               typeof name !== "undefined" &&
               (typeof name !== "string" ||
-                (!contactEvents.has(name) && name !== "cv_download_clicked"))
+                (!contactEvents.has(name) &&
+                  !blogEvents.has(name) &&
+                  name !== "cv_download_clicked"))
             ) {
               return false;
             }
@@ -338,6 +341,27 @@ const personId = new URL("#person", homepage).href;
 
           if (destination) {
             sendAnalytics("outbound_clicked", { destination });
+            return;
+          }
+
+          const blogLink = event.target.closest<HTMLAnchorElement>(
+            "a[data-analytics-blog]",
+          );
+          if (!blogLink) return;
+
+          try {
+            const destinationUrl = new URL(blogLink.href);
+            if (
+              destinationUrl.origin === "https://blog.ahammednibras.com" &&
+              (destinationUrl.pathname === "/" ||
+                /^\/articles\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(
+                  destinationUrl.pathname,
+                ))
+            ) {
+              sendAnalytics("blog_link_clicked");
+            }
+          } catch {
+            // Invalid destinations are not sent to analytics.
           }
         });
 

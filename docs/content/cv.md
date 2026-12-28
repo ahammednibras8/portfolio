@@ -6,13 +6,18 @@ current wording, public PDF, homepage download, and analytics extension under
 [issue 94](https://github.com/ahammednibras8/portfolio/issues/94). Deployment and
 provider receipt must be verified separately.
 
+On 2026-12-28, Nibras supplied updated Insource Data dates of December 2025 to
+December 2026 and requested the public CV be updated in
+[issue #106](https://github.com/ahammednibras8/portfolio/issues/106). This
+authorizes the date update in the editable source and the public PDF.
+
 ## Approved artifact
 
-The reviewed PDF has SHA-256
-`428f478e079dc689f38e79a9ee5613b7bab6a1ffa9852f960e9add37cc1787dc`.
-A native click in the shared desktop browser completed a 34,795-byte download
-with the expected filename. The saved file matched this artifact byte for byte
-and opened as a one-page PDF. This local check does not establish deployment.
+The PDF was regenerated from the reviewed source on 2026-12-28 after the
+date update requested in issue #106. It is 34,791 bytes with SHA-256
+`e51535fc6460dbad307efccbc29bc6d1cea04a55197678f57d3e2c4cb2e19b9e` and
+renders as one A4 page. Deployment and download behavior still need separate
+verification.
 
 ## Purpose and scope
 

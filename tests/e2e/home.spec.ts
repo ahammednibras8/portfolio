@@ -16,17 +16,38 @@ test("the homepage introduces Nibras, experience, and contact", async ({
     page.getByRole("heading", { level: 1, name: "Hi, I’m Ahammed Nibras." }),
   ).toBeVisible();
   await expect(page.locator("main > section > h2")).toHaveText([
+    "Writing",
     "Experience",
     "Contact",
   ]);
+  await expect(
+    page.getByRole("navigation", { name: "Primary" }).getByRole("link"),
+  ).toHaveText(["Home", "Experience", "Writing", "Contact", "Blog"]);
   await expect(page.locator(".experience-list h3")).toHaveText([
     "Developer · Insource Data",
     "Intern · NysaClan",
   ]);
   await expect(page.locator(".experience-dates")).toHaveText([
-    "Jan 2026 — Present",
+    "Dec 2025 — Dec 2026",
     "Jun 2025 — Sep 2025",
   ]);
+  const writing = page.getByRole("region", { name: "Writing" });
+  await expect(writing.getByRole("heading", { level: 3 })).toHaveText([
+    "This Time, I Let the AI Answer",
+    "I Use AI SDKs at Work, So I Decided to Build My Own",
+    "Why I’m writing about the software I build",
+  ]);
+  await expect(writing.locator("time")).toHaveText([
+    "Dec 21, 2026",
+    "Dec 19, 2026",
+    "Dec 12, 2026",
+  ]);
+  await expect(
+    writing.getByRole("link", { name: "This Time, I Let the AI Answer" }),
+  ).toHaveAttribute(
+    "href",
+    "https://blog.ahammednibras.com/articles/this-time-i-let-the-ai-answer/",
+  );
   await expect(page.locator(".site-footer-location")).toHaveText(
     "Ahammed Nibras · Kozhikode, Kerala, India",
   );
@@ -133,9 +154,30 @@ test("the homepage exposes a complete keyboard path", async ({
     page.getByRole("button", { name: "Copy email address" }),
   ).toBeVisible();
   const focusOrder = [
+    page.getByRole("link", { name: "Home", exact: true }),
+    page
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link", { name: "Experience" }),
+    page
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link", { name: "Writing" }),
+    page
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link", { name: "Contact" }),
+    page
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link", { name: "Blog" }),
     page.getByRole("link", { name: "GitHub", exact: true }),
     page.getByRole("link", { name: "LinkedIn", exact: true }),
     page.getByRole("link", { name: "Download CV (PDF)", exact: true }),
+    page.getByRole("link", { name: "This Time, I Let the AI Answer" }),
+    page.getByRole("link", {
+      name: "I Use AI SDKs at Work, So I Decided to Build My Own",
+    }),
+    page.getByRole("link", {
+      name: "Why I’m writing about the software I build",
+    }),
+    page.getByRole("link", { name: "Visit all writing on the blog" }),
     page.getByRole("link", { name: "Insource Data", exact: true }),
     page.getByRole("link", { name: "NysaClan", exact: true }),
     page.getByRole("button", { name: "Copy email address" }),
@@ -186,7 +228,9 @@ test("forced colors preserve link and keyboard-focus visibility", async ({
   await page.goto("/");
   await page.keyboard.press("Tab");
 
-  const firstLink = page.getByRole("link", { name: "GitHub", exact: true });
+  const firstLink = page
+    .getByRole("navigation", { name: "Primary" })
+    .getByRole("link", { name: "Home", exact: true });
   const contactLink = page.getByRole("link", { name: "Open email app" });
   await expect(firstLink).toBeFocused();
   await expect(firstLink).toHaveCSS("outline-style", "solid");

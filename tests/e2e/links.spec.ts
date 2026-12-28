@@ -7,7 +7,7 @@ for (const path of ["/", "/privacy/", "/404.html"]) {
     await page.goto(path);
     // Footer navigation and the CV download have separate native contracts.
     const links = await page
-      .locator("main a:not([download])")
+      .locator("main a:not([download]):not([href^='#'])")
       .evaluateAll((anchors) =>
         anchors.map((anchor) => ({
           href: anchor.getAttribute("href"),

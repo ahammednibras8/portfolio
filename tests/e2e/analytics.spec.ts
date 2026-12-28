@@ -415,6 +415,7 @@ test.describe("analytics payload filter", () => {
         "contact_email_app_clicked",
         "contact_email_copied",
         "cv_download_clicked",
+        "blog_link_clicked",
       ].map((name) =>
         filter("event", {
           website: "994f1189-2ae4-48b0-9b15-6b8c6f5c785f",
@@ -442,6 +443,7 @@ test.describe("analytics payload filter", () => {
       { ...base, name: "contact_email_app_clicked" },
       { ...base, name: "contact_email_copied" },
       { ...base, name: "cv_download_clicked" },
+      { ...base, name: "blog_link_clicked" },
     ]);
   });
 
@@ -941,6 +943,44 @@ test.describe("analytics signals", () => {
         data: { destination: "Insource Data", placement: "experience" },
       },
     ]);
+  });
+
+  test("blog link activation reports no article data and opens without waiting", async ({
+    page,
+    context,
+  }) => {
+    await page.evaluate(() => {
+      const browserWindow = window as AnalyticsWindow;
+      browserWindow.umami = {
+        track: (payload) => {
+          browserWindow.testPageviews?.push(payload);
+          return new Promise<never>(() => {
+            // Keep tracking pending while the browser opens the link.
+          });
+        },
+      };
+    });
+
+    const articleUrl =
+      "https://blog.ahammednibras.com/articles/this-time-i-let-the-ai-answer/";
+    await context.route(articleUrl, (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: "Blog article intercepted.",
+      }),
+    );
+
+    const popupPromise = context.waitForEvent("page");
+    await page
+      .getByRole("link", { name: "This Time, I Let the AI Answer" })
+      .press("Enter");
+    const article = await popupPromise;
+    await expect(article).toHaveURL(articleUrl);
+    await article.close();
+
+    expect(
+      await page.evaluate(() => (window as AnalyticsWindow).testPageviews),
+    ).toEqual([{ ...homepagePayload, name: "blog_link_clicked" }]);
   });
 
   test("copy signals follow successful writes, ignore pending duplicates, and recover after failure", async ({

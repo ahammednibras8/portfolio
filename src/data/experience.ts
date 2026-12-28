@@ -11,15 +11,15 @@ interface Experience {
 
 // Role facts supplied by Nibras. General professional scope comes from his
 // public profile, not an inferred assignment of repositories to employers.
-export const experience = [
+export const experience: readonly Experience[] = [
   {
     organization: "Insource Data",
     organizationUrl: "https://insourcedata.ai/",
     role: "Developer",
-    start: "2026-01",
-    startLabel: "Jan 2026",
-    end: null,
-    endLabel: "Present",
+    start: "2025-12",
+    startLabel: "Dec 2025",
+    end: "2026-12",
+    endLabel: "Dec 2026",
     context: "Contract · Remote",
   },
   {
@@ -32,4 +32,4 @@ export const experience = [
     endLabel: "Sep 2025",
     context: "Remote",
   },
-] as const satisfies readonly Experience[];
+];
