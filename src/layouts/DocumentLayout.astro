@@ -4,7 +4,6 @@ import "@fontsource/ibm-plex-sans/latin-700.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
 import "../styles/global.css";
 import { profile } from "../data/profile";
-import { navigation } from "../data/navigation";
 
 interface Props {
   title: string;
@@ -375,10 +374,6 @@ const personId = new URL("#person", homepage).href;
   </head>
 
   <body data-analytics-path={trackPage ? Astro.url.pathname : undefined}>
-    <a class="skip-link btn btn-neutral" href="#main-content">
-      Skip to content
-    </a>
-
     <header class="site-header">
       <a class="masthead" href="/">
         <span class="masthead-name">{profile.name}</span>
@@ -386,35 +381,16 @@ const personId = new URL("#person", homepage).href;
       </a>
 
       <nav class="portfolio-nav" aria-label="Primary">
-        <ul class="menu menu-horizontal">
-          <li>
-            <a
-              class="link"
-              href="/"
-              aria-current={isHomepage ? "page" : undefined}
-            >
-              Home
-            </a>
-          </li>
-          {navigation.map(({ label, href, section }) => {
-            const destination = section && !isHomepage ? `/${href}` : href;
-            return (
-              <li>
-                <a
-                  class="link"
-                  href={destination}
-                  target={section ? undefined : "_blank"}
-                  rel={section ? undefined : "noopener noreferrer"}
-                  title={section ? undefined : "Opens in a new tab"}
-                  aria-describedby={section ? undefined : "new-tab-hint"}
-                  data-analytics-blog={!section ? true : undefined}
-                >
-                  {label}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+        <a
+          href="https://blog.ahammednibras.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Opens in a new tab"
+          aria-describedby="new-tab-hint"
+          data-analytics-blog
+        >
+          Blog
+        </a>
       </nav>
 
       <label class="theme-picker" data-theme-picker hidden>
@@ -430,7 +406,6 @@ const personId = new URL("#person", homepage).href;
     <main
       id="main-content"
       class="page"
-      tabindex="-1"
       itemscope={isHomepage}
       itemtype={isHomepage ? "https://schema.org/Person" : undefined}
       itemid={isHomepage ? personId : undefined}

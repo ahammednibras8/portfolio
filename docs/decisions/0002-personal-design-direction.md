@@ -113,11 +113,11 @@ The homepage renders the two reviewed roles as an ordered list. Each entry requi
 
 On 2026-12-28, Nibras requested navigation to the homepage sections and his
 separate blog in [issue #106](https://github.com/ahammednibras8/portfolio/issues/106).
-Use a compact inline primary navigation with visible text links, the existing
-touch target and focus treatment, and no fixed positioning. Section links stay
-in the current page; blog links open the existing separate blog in a new tab.
-The three latest published articles use a simple ruled list, not generic cards,
-so titles and publication dates stay readable in the existing section grid.
+After reviewing the result, he clarified that section links should not be
+attached to the navbar. The shared header links the name to Home and the Blog
+link to the separate site; it has no section links or skip link. Keep the
+three latest published articles in a simple ruled list, not generic cards, so
+titles and publication dates stay readable in the existing section grid.
 
 On 2026-12-28, Nibras requested that the portfolio adopt the design system and
 light/dark behavior from `../blog/`. Use the blog's exact Tailwind CSS 4.3.5
@@ -125,7 +125,7 @@ and DaisyUI 5.8.3 dependencies, then map DaisyUI semantic colors onto the
 portfolio's existing light palette and a reviewed dark palette. Keep the
 portfolio's IBM Plex typography, editorial rules, real content, and responsive
 reading order; don't copy the blog layout wholesale or add generic card chrome.
-The primary navigation is shared by the homepage, privacy page, and 404 page.
+The shared header appears on the homepage, privacy page, and 404 page.
 The native System/Light/Dark picker follows `prefers-color-scheme` by default,
 persists explicit choices in local storage, and stays usable without storage.
 An external same-origin, render-blocking initializer applies saved color mode

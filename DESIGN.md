@@ -133,7 +133,7 @@ In forced-color mode, links use system link, visited-link, and active-link color
 
 ### Appearance and navigation
 
-The site defaults to the visitor's `prefers-color-scheme`. The native System/Light/Dark select stores only an explicit light or dark selection under `portfolio-appearance`; choosing System removes that override. A same-origin render-blocking script applies a saved choice before first paint and reveals the select after initialization. If JavaScript or browser storage is unavailable, CSS follows the system preference and content remains usable. The shared primary navigation provides Home, Experience, Writing, Contact, and Blog links on all routes. It is in document flow, wraps at narrow widths, and retains visible keyboard focus.
+The site defaults to the visitor's `prefers-color-scheme`. The native System/Light/Dark select stores only an explicit light or dark selection under `portfolio-appearance`; choosing System removes that override. A same-origin render-blocking script applies a saved choice before first paint and reveals the select after initialization. If JavaScript or browser storage is unavailable, CSS follows the system preference and content remains usable. The shared header links the name to Home and provides one Blog link to the separate site. It has no section links or skip link. The header remains in document flow, wraps at narrow widths, and retains visible keyboard focus.
 
 ## Typography
 
@@ -211,7 +211,7 @@ The experience markup in the [homepage](src/pages/index.astro) is a semantic ord
 
 ### Navigation and footer identity
 
-The homepage has a compact inline primary navigation before the introduction. It links to Home, Experience, Writing, and Contact in the current document, then opens the separate blog in a new tab. Keep the visible text, 44px targets, shared link and focus states, and natural wrapping; do not make it fixed or sticky. The footer retains Nibras's name and location as plain text, with one contextual link aligned to the right. It shows Privacy on the homepage and Home on other routes. The former About route returns the authored 404 page, whose recovery actions retain Home and contact destinations.
+The shared header has a name link to Home, a Blog link that opens the separate site, and the appearance control. Do not add links to sections or a skip link. Keep visible text, 44px targets, shared focus states, and natural wrapping; do not make the header fixed or sticky. The introduction keeps the established heading scale and red-ruled signature band. The footer retains Nibras's name and location as plain text, with one contextual link aligned to the right. It shows Privacy on the homepage and Home on other routes. The former About route returns the authored 404 page, whose recovery actions retain Home and contact destinations.
 
 ### Recovery links
 
