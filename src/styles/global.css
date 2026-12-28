@@ -164,6 +164,7 @@ a:active {
 
 .masthead {
   display: grid;
+  grid-column: 1 / -1;
   width: fit-content;
   color: var(--color-ink-primary);
   line-height: 1.25;
@@ -182,11 +183,6 @@ a:active {
   font-size: 0.8125rem;
 }
 
-.portfolio-nav {
-  grid-column: 1 / -1;
-  grid-row: 2;
-}
-
 .portfolio-nav a {
   display: inline-flex;
   min-height: var(--touch-target);
@@ -195,25 +191,17 @@ a:active {
 }
 
 .theme-picker {
-  display: inline-flex;
-  min-height: var(--touch-target);
-  align-items: center;
   justify-self: end;
-  gap: 0.5rem;
-  color: var(--color-ink-secondary);
-  font-size: 0.75rem;
-  white-space: nowrap;
 }
 
-.theme-picker[hidden] {
-  display: none;
+/* Reserve space while the saved choice is restored. */
+.theme-picker:not([data-ready]) {
+  visibility: hidden;
 }
 
-.theme-picker .select {
-  min-height: var(--touch-target);
-  border-color: var(--color-rule-structural);
-  background-color: var(--color-surface-raised);
-  color: var(--color-ink-primary);
+.theme-picker label:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .page {
@@ -590,12 +578,23 @@ p + p {
     scroll-behavior: auto;
   }
 
-  body {
+  body,
+  .theme-picker .btn,
+  .theme-picker .tooltip::before,
+  .theme-picker .tooltip::after {
     transition: none;
   }
 }
 
 @media (forced-colors: active) {
+  .theme-picker label:has(:checked) {
+    border-color: ButtonText;
+  }
+
+  .theme-picker label:has(:focus-visible) {
+    outline-color: Highlight;
+  }
+
   :focus-visible {
     outline-color: Highlight;
   }
@@ -631,22 +630,21 @@ p + p {
   }
 }
 
+@media (width >= 25rem) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .masthead {
+    grid-column: 1;
+  }
+}
+
 @media (width >= 48rem) {
   .site-header {
     width: min(calc(100% - 3rem), var(--page-measure));
     padding-block: 1.5rem;
-    grid-template-columns: minmax(10rem, 1fr) auto auto;
     gap: 1.5rem;
-  }
-
-  .portfolio-nav {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .theme-picker {
-    grid-column: 3;
-    grid-row: 1;
   }
 
   .page > section {

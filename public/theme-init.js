@@ -45,14 +45,14 @@
   });
 
   const revealControl = () => {
-    const control = document.querySelector("[data-theme-control]");
-    if (!(control instanceof HTMLSelectElement)) return;
+    const picker = document.querySelector("[data-theme-picker]");
+    if (!picker) return;
 
-    control.value = preference;
-    const picker = control.closest("[data-theme-picker]");
-    if (picker instanceof HTMLElement) picker.hidden = false;
-    control.addEventListener("change", () => {
-      const value = control.value;
+    for (const input of picker.querySelectorAll("input")) {
+      input.checked = input.value === preference;
+    }
+    picker.addEventListener("change", () => {
+      const value = picker.querySelector("input:checked")?.value;
       if (value !== "system" && value !== "light" && value !== "dark") return;
 
       applyTheme(value);
@@ -63,6 +63,7 @@
         // The selection still applies for this page.
       }
     });
+    picker.dataset.ready = "";
   };
 
   if (document.readyState === "loading") {

@@ -133,7 +133,9 @@ In forced-color mode, links use system link, visited-link, and active-link color
 
 ### Appearance and navigation
 
-The site defaults to the visitor's `prefers-color-scheme`. The native System/Light/Dark select stores only an explicit light or dark selection under `portfolio-appearance`; choosing System removes that override. A same-origin render-blocking script applies a saved choice before first paint and reveals the select after initialization. If JavaScript or browser storage is unavailable, CSS follows the system preference and content remains usable. The shared header links the name to Home and provides one Blog link to the separate site. It has no section links or skip link. The header remains in document flow, wraps at narrow widths, and retains visible keyboard focus.
+The header uses the blog's three Lucide icons. The monitor follows the system, the sun selects Light, and the moon selects Dark. Each icon labels a native radio button with a 44px target, a tooltip, and an accessible name. Tab enters the group on the selected option. Arrow keys change the selection.
+
+The site defaults to the visitor's `prefers-color-scheme`. Light and Dark are saved under `portfolio-appearance`. Choosing System clears the override. A same-origin script applies saved choices before first paint and reveals the picker after initialization. Without storage, the choice applies to the current page. Without JavaScript, the picker stays hidden and CSS follows the system.
 
 ## Typography
 

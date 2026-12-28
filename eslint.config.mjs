@@ -46,8 +46,6 @@ export default [
     languageOptions: {
       globals: {
         document: "readonly",
-        HTMLElement: "readonly",
-        HTMLSelectElement: "readonly",
         HTMLMetaElement: "readonly",
         localStorage: "readonly",
         window: "readonly",
