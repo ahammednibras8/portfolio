@@ -23,6 +23,10 @@ test("the homepage introduces Nibras, experience, and contact", async ({
   await expect(
     page.getByRole("navigation", { name: "Primary" }).getByRole("link"),
   ).toHaveText(["Home", "Experience", "Writing", "Contact", "Blog"]);
+  await expect(page.getByLabel("Theme")).toHaveValue("system");
+  await expect(
+    page.getByRole("link", { name: "Ahammed Nibras Software developer" }),
+  ).toHaveAttribute("href", "/");
   await expect(page.locator(".experience-list h3")).toHaveText([
     "Developer · Insource Data",
     "Intern · NysaClan",
@@ -51,6 +55,26 @@ test("the homepage introduces Nibras, experience, and contact", async ({
   await expect(page.locator(".site-footer-location")).toHaveText(
     "Ahammed Nibras · Kozhikode, Kerala, India",
   );
+});
+
+test("shared navigation and page content work without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("navigation", { name: "Primary" }).getByRole("link"),
+    ).toHaveText(["Home", "Experience", "Writing", "Contact", "Blog"]);
+    await expect(page.locator("[data-theme-picker]")).toBeHidden();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Hi, I’m Ahammed Nibras." }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+  }
 });
 
 test("the homepage publishes canonical, social, and favicon metadata", async ({
@@ -154,6 +178,8 @@ test("the homepage exposes a complete keyboard path", async ({
     page.getByRole("button", { name: "Copy email address" }),
   ).toBeVisible();
   const focusOrder = [
+    page.getByRole("link", { name: "Skip to content" }),
+    page.getByRole("link", { name: "Ahammed Nibras Software developer" }),
     page.getByRole("link", { name: "Home", exact: true }),
     page
       .getByRole("navigation", { name: "Primary" })
@@ -167,6 +193,7 @@ test("the homepage exposes a complete keyboard path", async ({
     page
       .getByRole("navigation", { name: "Primary" })
       .getByRole("link", { name: "Blog" }),
+    page.getByLabel("Theme"),
     page.getByRole("link", { name: "GitHub", exact: true }),
     page.getByRole("link", { name: "LinkedIn", exact: true }),
     page.getByRole("link", { name: "Download CV (PDF)", exact: true }),
@@ -177,7 +204,7 @@ test("the homepage exposes a complete keyboard path", async ({
     page.getByRole("link", {
       name: "Why I’m writing about the software I build",
     }),
-    page.getByRole("link", { name: "Visit all writing on the blog" }),
+    page.getByRole("link", { name: "Read all writing" }),
     page.getByRole("link", { name: "Insource Data", exact: true }),
     page.getByRole("link", { name: "NysaClan", exact: true }),
     page.getByRole("button", { name: "Copy email address" }),
@@ -187,9 +214,9 @@ test("the homepage exposes a complete keyboard path", async ({
       .getByRole("contentinfo")
       .getByRole("link", { name: "Privacy", exact: true }),
   ];
-  await expect(page.locator("a, button:not([hidden])")).toHaveCount(
-    focusOrder.length,
-  );
+  await expect(
+    page.locator("a, button:not([hidden]), select:not([hidden])"),
+  ).toHaveCount(focusOrder.length);
   for (const control of focusOrder) {
     await pressTab(page, browserName);
     await expect(control).toBeFocused();
@@ -228,9 +255,7 @@ test("forced colors preserve link and keyboard-focus visibility", async ({
   await page.goto("/");
   await page.keyboard.press("Tab");
 
-  const firstLink = page
-    .getByRole("navigation", { name: "Primary" })
-    .getByRole("link", { name: "Home", exact: true });
+  const firstLink = page.getByRole("link", { name: "Skip to content" });
   const contactLink = page.getByRole("link", { name: "Open email app" });
   await expect(firstLink).toBeFocused();
   await expect(firstLink).toHaveCSS("outline-style", "solid");
@@ -244,6 +269,77 @@ test("forced colors preserve link and keyboard-focus visibility", async ({
     () => getComputedStyle(document.body).color,
   );
   await expect(contactLink).not.toHaveCSS("color", bodyColor);
+});
+
+test("the theme picker follows the system and persists explicit choices", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const theme = page.getByLabel("Theme");
+  await expect(theme).toHaveValue("system");
+  await expect(page.locator("meta[data-theme-color]")).toHaveAttribute(
+    "content",
+    "#19181b",
+  );
+  const darkCanvas = await page
+    .locator("body")
+    .evaluate((body) => getComputedStyle(body).backgroundColor);
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect
+    .poll(() =>
+      page
+        .locator("body")
+        .evaluate((body) => getComputedStyle(body).backgroundColor),
+    )
+    .not.toBe(darkCanvas);
+  await expect(page.locator("meta[data-theme-color]")).toHaveAttribute(
+    "content",
+    "#f3f1ed",
+  );
+  const lightCanvas = await page
+    .locator("body")
+    .evaluate((body) => getComputedStyle(body).backgroundColor);
+
+  await theme.selectOption("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("meta[data-theme-color]")).toHaveAttribute(
+    "content",
+    "#19181b",
+  );
+  await expect
+    .poll(() =>
+      page
+        .locator("body")
+        .evaluate((body) => getComputedStyle(body).backgroundColor),
+    )
+    .not.toBe(lightCanvas);
+  expect(
+    await page.evaluate(() => localStorage.getItem("portfolio-appearance")),
+  ).toBe("dark");
+
+  await page.reload();
+  await expect(theme).toHaveValue("dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("body")).toHaveCSS("background-color", darkCanvas);
+  await theme.selectOption("light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await theme.selectOption("system");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+  await expect(page.locator("meta[data-theme-color]")).toHaveAttribute(
+    "content",
+    "#f3f1ed",
+  );
+  expect(
+    await page.evaluate(() => localStorage.getItem("portfolio-appearance")),
+  ).toBeNull();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("body")).toHaveCSS("background-color", darkCanvas);
+  await expect(page.locator("meta[data-theme-color]")).toHaveAttribute(
+    "content",
+    "#19181b",
+  );
 });
 
 test("the contact links expose their real destinations", async ({ page }) => {

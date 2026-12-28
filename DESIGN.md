@@ -94,9 +94,9 @@ components:
 
 **Guiding description: "A clear conversation about the work."**
 
-This records the visual system in the current working source, including the profile, experience, and contact changes. It is not a claim that those changes are deployed or that every interaction has passed verification. The source is [global.css](src/styles/global.css), the [document layout](src/layouts/DocumentLayout.astro), the route pages, and the shared components. Update this record when an approved implementation changes those sources.
+This records the visual system in the current working source, including shared navigation, the blog-derived Tailwind and DaisyUI layers, and system/light/dark appearance. It is not a claim that those changes are deployed or that every interaction has passed verification. The source is [global.css](src/styles/global.css), the [document layout](src/layouts/DocumentLayout.astro), [theme initializer](public/theme-init.js), route pages, and shared data. Update this record when an approved implementation changes those sources.
 
-The established direction is technical without resembling a terminal, precise without being cold, and quiet without being empty. Typography carries the reading hierarchy. White surfaces, dark red rules, and faint structural borders organize the page without shadows or ornamental containers. These descriptions come from [ADR 0002](docs/decisions/0002-personal-design-direction.md); no replacement identity or new visual metaphor is introduced here.
+The established direction is technical without resembling a terminal, precise without being cold, and quiet without being empty. Typography carries the reading hierarchy. Light and dark semantic themes organize the page with clear surfaces, red actions, and structural borders without shadows or ornamental containers. Tailwind CSS 4.3.5 supplies utilities and DaisyUI 5.8.3 supplies semantic component primitives; the portfolio defines the palette and component styling. These descriptions come from [ADR 0002](docs/decisions/0002-personal-design-direction.md); no replacement identity or new visual metaphor is introduced here.
 
 ADR 0002's living system map remains the direction for a future iteration. The current framed page is not an implemented map. Relationships in future work must connect real content, routes, or evidence.
 
@@ -109,7 +109,7 @@ ADR 0002's living system map remains the direction for a future iteration. The c
 
 ## Colors
 
-The palette combines a warm off-white canvas, white surfaces, dark ink, dark red actions, and a separate teal focus signal. The frontmatter preserves the source values and semantic roles; it does not define a replacement palette.
+The light palette combines a warm off-white canvas, white surfaces, dark ink, dark red actions, and a separate teal focus signal. The dark theme uses a charcoal canvas, raised charcoal surfaces, warm off-white ink, coral-red actions, and the same distinct teal focus signal. Both themes use DaisyUI semantic tokens and preserve the portfolio's readable contrast and personal color roles.
 
 ### Primary
 
@@ -130,6 +130,10 @@ The palette combines a warm off-white canvas, white surfaces, dark ink, dark red
 The relative OKLCH rule colors depend on the existing root variables in the stylesheet. Their transparency is for structure, never for reading text. Do not turn the preview-only tonal ramps in the sidecar into new UI tokens.
 
 In forced-color mode, links use system link, visited-link, and active-link colors. Focus uses the system highlight color. Preserve those overrides when refining controls.
+
+### Appearance and navigation
+
+The site defaults to the visitor's `prefers-color-scheme`. The native System/Light/Dark select stores only an explicit light or dark selection under `portfolio-appearance`; choosing System removes that override. A same-origin render-blocking script applies a saved choice before first paint and reveals the select after initialization. If JavaScript or browser storage is unavailable, CSS follows the system preference and content remains usable. The shared primary navigation provides Home, Experience, Writing, Contact, and Blog links on all routes. It is in document flow, wraps at narrow widths, and retains visible keyboard focus.
 
 ## Typography
 

@@ -96,7 +96,9 @@ test("the browser exclusion can be changed by keyboard and survives reload", asy
   const status = page.getByRole("status");
   await expect(checkbox).not.toBeChecked();
   await expect(status).toBeEmpty();
-  await pressTab(page, browserName);
+  for (let index = 0; index < 9; index += 1) {
+    await pressTab(page, browserName);
+  }
   await expect(
     page.getByRole("link", { name: "Umami’s privacy notice" }),
   ).toBeFocused();

@@ -40,8 +40,10 @@
     "@fontsource/ibm-plex-sans": "5.3.1",
     "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.2",
     "cspell": "10.7.0",
+    "daisyui": "5.8.3",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-astro": "3.2.3",
@@ -53,6 +55,7 @@
     "stylelint": "17.16.0",
     "stylelint-config-html": "2.0.0",
     "stylelint-config-standard": "40.0.0",
+    "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
     "wrangler": "4.176.0"

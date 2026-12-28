@@ -9,7 +9,9 @@ Production: [ahammednibras.com](https://ahammednibras.com/)
 ## How the site works
 
 - [Astro](https://docs.astro.build/) builds the site as static HTML.
+- Tailwind CSS 4 and DaisyUI 5 provide the utility and semantic component layers; the portfolio keeps its own light and dark theme tokens and static output.
 - A typed document layout owns shared metadata, local fonts, and the name/location footer.
+- The shared primary navigation links to the portfolio sections and the separate blog. A native theme picker follows the operating-system preference by default and saves an explicit light or dark choice in this browser.
 - Shared profile and experience data keep the published name, role, location, and public links consistent.
 - The homepage includes Person and WebSite microdata in static HTML.
 - Important content and navigation work without JavaScript. A small same-origin script adds a copy icon beside the selectable email address where supported. Write in Gmail and Open email app remain ordinary links without JavaScript.
